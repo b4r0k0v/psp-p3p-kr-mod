@@ -28,6 +28,9 @@ HOOKS = (
     (0xA3E8, (0x27BDFFF0, 0xAFB10004), 'p3p_set_condition_hook'),
     (0x9E24, (0x27BDFFF0, 0xAFB00000), 'p3p_add_stamina_hook'),
     (0x17998, (0x27BDFFD0, 0xAFBF0020), 'p3p_day_condition_hook'),
+    (0x25EEF0, (0x27BDFFE0, 0x03A02821), 'p3p_save_pack_hook'),
+    (0x138A0, (0x27BDFFD0, 0xAFB3001C), 'p3p_save_load_hook'),
+    (0x18E94, (0x27BDFFF0, 0x2404000C), 'p3p_new_game_hook'),
 )
 FUSION_HOOKS = (
     (0x57434, (0x000310C0, 0x00031840), 'p3p_fusion_inherit_type_hook'),
