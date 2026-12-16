@@ -31,6 +31,8 @@ HOOKS = (
     (0x25EEF0, (0x27BDFFE0, 0x03A02821), 'p3p_save_pack_hook'),
     (0x138A0, (0x27BDFFD0, 0xAFB3001C), 'p3p_save_load_hook'),
     (0x18E94, (0x27BDFFF0, 0x2404000C), 'p3p_new_game_hook'),
+    (0x1B62A8, (0x27BDFFF0, 0xAFBF000C), 'p3p_battle_init_hook'),
+    (0x1B615C, (0x27BDFFF0, 0xAFB10004), 'p3p_battle_cleanup_hook'),
 )
 FUSION_HOOKS = (
     (0x57434, (0x000310C0, 0x00031840), 'p3p_fusion_inherit_type_hook'),
@@ -118,8 +120,8 @@ def patch_eboot(decrypted, payload):
     settings = symbols['p3p_reward_settings'] - PAYLOAD_ADDRESS
     setting_symbols = (
         'p3p_xp_mode', 'p3p_money_mode', 'p3p_bench_xp',
-        'p3p_battle_drop_100', 'p3p_always_great', 'p3p_ignore_inherit_type',
-        'p3p_shrine_wait_one_day', 'p3p_community_affinity_zero',
+        'p3p_battle_drop_100', 'p3p_always_great', 'p3p_persona_restore',
+        'p3p_ignore_inherit_type', 'p3p_shrine_wait_one_day', 'p3p_community_affinity_zero',
     )
     settings_end = settings + 8 + 4*len(setting_symbols)
     require(payload_code[settings:settings_end] == b'P3PRWD01' + bytes(4*len(setting_symbols)),

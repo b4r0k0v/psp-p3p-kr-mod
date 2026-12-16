@@ -20,6 +20,7 @@ TEST_SITES = {
         'p3p_split_xp_hook', 'p3p_set_condition_hook', 'p3p_add_stamina_hook',
         'p3p_day_condition_hook', 'p3p_fusion_inherit_type_hook',
         'p3p_save_pack_hook', 'p3p_save_load_hook', 'p3p_new_game_hook',
+        'p3p_battle_init_hook', 'p3p_battle_cleanup_hook',
     )
 }
 
@@ -124,6 +125,10 @@ class HookRunner:
                         case 35: registers_full[rd] = left - right
                         case 37: registers_full[rd] = left | right
                         case 38: registers_full[rd] = left ^ right
+                        case 42:
+                            s_left = (left ^ 0x80000000) - 0x80000000
+                            s_right = (right ^ 0x80000000) - 0x80000000
+                            registers_full[rd] = int(s_left < s_right)
                         case 43: registers_full[rd] = int(left < right)
                         case _: raise AssertionError(f'Unsupported instruction {word:#010x} at {pc:#x}')
                 case 2 | 3:
@@ -153,8 +158,17 @@ class HookRunner:
                         registers_full[rd] = (val | 0xffff0000) if (val & 0x8000) else val
                     else:
                         raise AssertionError(f'Unsupported instruction {word:#010x} at {pc:#x}')
+                case 33:
+                    addr = (left + displacement) & MASK
+                    val = (memory[addr & ~3] >> ((addr & 2) * 8)) & 0xffff
+                    registers_full[rt] = (val | 0xffff0000) if (val & 0x8000) else val
                 case 35: registers_full[rt] = memory[(left + displacement) & MASK]
                 case 37: registers_full[rt] = memory[(left + displacement) & MASK] & 0xffff
+                case 41:
+                    addr = (left + displacement) & MASK
+                    shift = (addr & 2) * 8
+                    base_val = memory.get(addr & ~3, 0)
+                    memory[addr & ~3] = (base_val & ~(0xffff << shift)) | ((right & 0xffff) << shift)
                 case 43: memory[(left + displacement) & MASK] = right
                 case _: raise AssertionError(f'Unsupported instruction {word:#010x} at {pc:#x}')
             registers_full = [0] + [value & MASK for value in registers_full[1:]]
@@ -224,11 +238,12 @@ def check_menu(runner):
     affinity, shrine = symbols['p3p_community_affinity_zero'], symbols['p3p_shrine_wait_one_day']
     battle_drop, bench_xp = symbols['p3p_battle_drop_100'], symbols['p3p_bench_xp']
     always_great = symbols['p3p_always_great']
+    persona_restore = symbols['p3p_persona_restore']
     inherit_type = symbols['p3p_ignore_inherit_type']
     memory = {
         row: 2, scroll: 3, state: 0, difficulty: 0, affinity: 0, shrine: 0,
-        battle_drop: 0, bench_xp: 0, always_great: 0, inherit_type: 0,
-        xp: 0, money: 0, 0x100018: 0,
+        battle_drop: 0, bench_xp: 0, always_great: 0, persona_restore: 0,
+        inherit_type: 0, xp: 0, money: 0, 0x100018: 0,
     }
 
     assert push(1) == 0x12888c and memory[row] == 0 and memory[scroll] == 0 and memory[state] == 1
@@ -251,7 +266,7 @@ def check_menu(runner):
     assert memory[difficulty] == 2 and flags == {4891: 0, 4881: 0, 4889: 0, 4890: 0}
     se_calls.clear()
     push(0x10)
-    assert memory[row] == 8 and memory[scroll] == 4 and se_calls == [(0, 1, 0, 0)]
+    assert memory[row] == 9 and memory[scroll] == 5 and se_calls == [(0, 1, 0, 0)]
     se_calls.clear()
     push(0x20)
     assert (memory[affinity], memory[shrine], memory[always_great]) == (1, 0, 0)
@@ -261,15 +276,19 @@ def check_menu(runner):
     push(0x80)
     assert memory[affinity] == 0
     push(0x10)
-    assert memory[row] == 7 and memory[scroll] == 4
+    assert memory[row] == 8 and memory[scroll] == 5
     push(0x20)
     assert (memory[shrine], memory[inherit_type], memory[always_great]) == (1, 0, 0)
     push(0x10)
-    assert memory[row] == 6 and memory[scroll] == 4
+    assert memory[row] == 7 and memory[scroll] == 5
     push(0x20)
-    assert (memory[inherit_type], memory[always_great], memory[battle_drop]) == (1, 0, 0)
+    assert (memory[inherit_type], memory[persona_restore], memory[always_great]) == (1, 0, 0)
     push(0x10)
-    assert memory[row] == 5 and memory[scroll] == 4
+    assert memory[row] == 6 and memory[scroll] == 5
+    push(0x20)
+    assert (memory[persona_restore], memory[always_great], memory[battle_drop]) == (1, 0, 0)
+    push(0x10)
+    assert memory[row] == 5 and memory[scroll] == 5
     se_calls.clear()
     push(0x20)
     assert (memory[always_great], memory[battle_drop]) == (1, 0)
@@ -284,6 +303,7 @@ def check_menu(runner):
     assert memory[row] == 3 and memory[scroll] == 3
     push(0x20)
     assert (memory[bench_xp], memory[shrine], memory[xp], memory[money]) == (1, 1, 0, 0)
+    push(0x40)
     push(0x40)
     push(0x40)
     push(0x40)
@@ -313,7 +333,7 @@ def check_menu(runner):
     se_calls.clear()
     push(1)
     assert memory[state] == 3 and se_calls == [(0, 0, 0, 2)]
-    # Verify downward scroll from row 4 -> 5 -> 6 -> 7 -> 8.
+    # Verify downward scroll from row 4 -> 5 -> 6 -> 7 -> 8 -> 9.
     memory[state] = 2
     memory[row] = 4
     memory[scroll] = 0
@@ -325,6 +345,8 @@ def check_menu(runner):
     assert memory[row] == 7 and memory[scroll] == 3
     push(0x40)
     assert memory[row] == 8 and memory[scroll] == 4
+    push(0x40)
+    assert memory[row] == 9 and memory[scroll] == 5
     memory[0x100018] = 1
     assert push(1) == 0x128858
 
@@ -692,6 +714,55 @@ def check_save_extension(runner):
     assert regs[31] == ng_ret_off + runner.base and reset_calls == [True]
 
 
+def check_persona_memory(runner):
+    symbols = runner.symbols
+    stack = 0x400000
+    init_start = HOOK_SITES['p3p_battle_init_hook']
+    init_cont = symbols['game_battle_init_continue']
+    on_start_fn = symbols['p3p_persona_memory_on_battle_start']
+    start_calls = []
+
+    def on_start_stub(regs, _mem):
+        start_calls.append(True)
+        return regs[31]
+
+    def init_cont_stub(regs, mem):
+        assert regs[29] == stack - 16
+        assert mem[stack - 16 + 12] == 0x10e4 + runner.base
+        assert regs[4] == 0xdead0001
+        regs[29] += 16
+        return regs[31]
+
+    stop, regs = runner.run(
+        init_start, {0x10e4},
+        {4: 0xdead0001, 29: stack, 31: 0x10e4 + runner.base},
+        {}, {on_start_fn: on_start_stub, init_cont: init_cont_stub},
+    )
+    assert stop == 0x10e4 and regs[29] == stack and start_calls == [True]
+
+    cleanup_start = HOOK_SITES['p3p_battle_cleanup_hook']
+    cleanup_cont = symbols['game_battle_cleanup_continue']
+    on_end_fn = symbols['p3p_persona_memory_on_battle_end']
+    end_calls = []
+
+    def on_end_stub(regs, _mem):
+        end_calls.append(True)
+        return regs[31]
+
+    def cleanup_cont_stub(regs, mem):
+        assert regs[29] == stack - 16
+        assert mem[stack - 16 + 4] == 0xabcdef01
+        regs[29] += 16
+        return regs[31]
+
+    stop, regs = runner.run(
+        cleanup_start, {0x20000},
+        {17: 0xabcdef01, 29: stack, 31: 0x20000 + runner.base},
+        {}, {on_end_fn: on_end_stub, cleanup_cont: cleanup_cont_stub},
+    )
+    assert stop == 0x20000 and regs[29] == stack and end_calls == [True]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('iso', type=Path)
@@ -712,7 +783,7 @@ def main():
             check_affinity, check_menu, check_shrine,
             check_shrine_selection, check_battle_drop, check_bench_xp,
             check_split_xp, check_condition, check_inherit_type,
-            check_save_extension,
+            check_save_extension, check_persona_memory,
         ):
             try:
                 check(runner)

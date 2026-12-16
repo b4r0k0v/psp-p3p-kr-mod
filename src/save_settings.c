@@ -5,7 +5,7 @@ enum {
     P3P_SAVE_BLOCK_SIZE = 64u,
     P3P_SAVE_MAGIC = 0x314D3350u,
     P3P_SAVE_VERSION = 1u,
-    P3P_SAVE_COUNT_V1 = 8u,
+    P3P_SAVE_COUNT = 9u,
     P3P_SAVE_MAX_COUNT = 12u,
     P3P_FNV_INIT = 0x811C9DC5u,
     P3P_FNV_PRIME = 0x01000193u,
@@ -20,7 +20,9 @@ extern volatile uint32_t p3p_always_great;
 extern volatile uint32_t p3p_ignore_inherit_type;
 extern volatile uint32_t p3p_shrine_wait_one_day;
 extern volatile uint32_t p3p_community_affinity_zero;
+extern volatile uint32_t p3p_persona_restore;
 extern void p3p_apply_always_great(void);
+extern void p3p_persona_memory_reset(void);
 #else
 extern volatile uint32_t p3p_xp_mode;
 extern volatile uint32_t p3p_money_mode;
@@ -30,7 +32,9 @@ extern volatile uint32_t p3p_always_great;
 extern volatile uint32_t p3p_ignore_inherit_type;
 extern volatile uint32_t p3p_shrine_wait_one_day;
 extern volatile uint32_t p3p_community_affinity_zero;
+extern volatile uint32_t p3p_persona_restore;
 extern void p3p_apply_always_great(void);
+extern void p3p_persona_memory_reset(void);
 #endif
 
 static uint32_t read_u32_le(const uint8_t *p) {
@@ -73,6 +77,7 @@ static uint32_t get_setting(uint32_t index) {
     case 5u: return p3p_ignore_inherit_type;
     case 6u: return p3p_shrine_wait_one_day;
     case 7u: return p3p_community_affinity_zero;
+    case 8u: return p3p_persona_restore;
     default: return 0u;
     }
 }
@@ -87,15 +92,17 @@ static void set_setting(uint32_t index, uint32_t val) {
     case 5u: p3p_ignore_inherit_type = val; break;
     case 6u: p3p_shrine_wait_one_day = val; break;
     case 7u: p3p_community_affinity_zero = val; break;
+    case 8u: p3p_persona_restore = val; break;
     default: break;
     }
 }
 
 /* Reset all persisted mod settings to their defaults (AUTO/OFF). */
 void p3p_reset_mod_settings(void) {
-    for (uint32_t i = 0; i < P3P_SAVE_COUNT_V1; ++i) {
+    for (uint32_t i = 0; i < P3P_SAVE_COUNT; ++i) {
         set_setting(i, 0u);
     }
+    p3p_persona_memory_reset();
 }
 
 /* Write the v1 mod settings block into the unused tail of the save buffer. */
@@ -106,24 +113,24 @@ void p3p_save_write_settings(void *buf, uint32_t total_size) {
 
     uint8_t *dst = (uint8_t *)buf + P3P_SAVE_OFFSET;
     uint32_t values[P3P_SAVE_MAX_COUNT];
-    for (uint32_t i = 0; i < P3P_SAVE_COUNT_V1; ++i) {
+    for (uint32_t i = 0; i < P3P_SAVE_COUNT; ++i) {
         values[i] = sanitize_value(i, get_setting(i));
     }
-    for (uint32_t i = P3P_SAVE_COUNT_V1; i < P3P_SAVE_MAX_COUNT; ++i) {
+    for (uint32_t i = P3P_SAVE_COUNT; i < P3P_SAVE_MAX_COUNT; ++i) {
         values[i] = 0u;
     }
 
     uint32_t checksum = P3P_FNV_INIT;
     checksum = fnv1a_u32(checksum, P3P_SAVE_MAGIC);
     checksum = fnv1a_u32(checksum, P3P_SAVE_VERSION);
-    checksum = fnv1a_u32(checksum, P3P_SAVE_COUNT_V1);
-    for (uint32_t i = 0; i < P3P_SAVE_COUNT_V1; ++i) {
+    checksum = fnv1a_u32(checksum, P3P_SAVE_COUNT);
+    for (uint32_t i = 0; i < P3P_SAVE_COUNT; ++i) {
         checksum = fnv1a_u32(checksum, values[i]);
     }
 
     write_u32_le(dst + 0u, P3P_SAVE_MAGIC);
     write_u32_le(dst + 4u, P3P_SAVE_VERSION);
-    write_u32_le(dst + 8u, P3P_SAVE_COUNT_V1);
+    write_u32_le(dst + 8u, P3P_SAVE_COUNT);
     write_u32_le(dst + 12u, checksum);
     for (uint32_t i = 0; i < P3P_SAVE_MAX_COUNT; ++i) {
         write_u32_le(dst + 16u + i * 4u, values[i]);
@@ -161,7 +168,7 @@ void p3p_save_read_settings(const void *buf, uint32_t total_size) {
         return;
     }
 
-    uint32_t n = (count < P3P_SAVE_COUNT_V1) ? count : P3P_SAVE_COUNT_V1;
+    uint32_t n = (count < P3P_SAVE_COUNT) ? count : P3P_SAVE_COUNT;
     for (uint32_t i = 0; i < n; ++i) {
         uint32_t val = read_u32_le(src + 16u + i * 4u);
         set_setting(i, sanitize_value(i, val));

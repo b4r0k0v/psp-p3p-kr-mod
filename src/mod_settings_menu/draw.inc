@@ -93,16 +93,32 @@ p3p_config_draw_hook:
 
     lui $t0, %hi(menu_row)
     lw $t0, %lo(menu_row)($t0)
+    sltiu $t1, $t0, 9
+    beqz $t1, .Lcounter_ten
+    move $t2, $sp
     addiu $t0, $t0, '1'
-    sb $t0, 0($sp)
+    sb $t0, 0($t2)
+    b .Lcounter_suffix
+    addiu $t2, $t2, 1
+.Lcounter_ten:
+    li $t0, '1'
+    sb $t0, 0($t2)
+    li $t0, '0'
+    sb $t0, 1($t2)
+    addiu $t2, $t2, 2
+.Lcounter_suffix:
     li $t0, '/'
-    sb $t0, 1($sp)
-    li $t0, '0' + ROW_COUNT
-    sb $t0, 2($sp)
-    sb $zero, 3($sp)
+    sb $t0, 0($t2)
+    li $t0, '1'
+    sb $t0, 1($t2)
+    li $t0, '0'
+    sb $t0, 2($t2)
+    sb $zero, 3($t2)
     move $a3, $sp
     lw $a0, PALETTE_TITLE($s5)
-    li $t2, VALUE_X + VALUE_WIDTH - 30
+    li $t2, VALUE_X + VALUE_WIDTH - 36
+    li $t0, VALUE_X + VALUE_WIDTH - 42
+    movz $t2, $t0, $t1
     jal .Ldraw_text
     li $t3, 46
 
@@ -133,6 +149,10 @@ p3p_config_draw_hook:
     addiu $t1, $t1, %lo(always_great_label)
     xori $t2, $s0, ALWAYS_GREAT_ROW
     movz $a3, $t1, $t2
+    lui $t1, %hi(persona_restore_label)
+    addiu $t1, $t1, %lo(persona_restore_label)
+    xori $t2, $s0, PERSONA_RESTORE_ROW
+    movz $a3, $t1, $t2
     lui $t1, %hi(inherit_type_label)
     addiu $t1, $t1, %lo(inherit_type_label)
     xori $t2, $s0, INHERIT_TYPE_ROW
@@ -162,14 +182,14 @@ p3p_config_draw_hook:
 
     lui $t1, %hi(menu_scroll)
     lw $t1, %lo(menu_scroll)($t1)
-    li $t2, 13
+    li $t2, 12
     mul $t1, $t1, $t2
     addiu $a2, $t1, 73
     lw $a0, PALETTE_SELECTED_ROW($s5)
     li $a1, SCROLLBAR_X
     li $a3, 4
     jal .Ldraw_rect_h
-    li $t0, 70
+    li $t0, 62
 
     # Full-width description panel aligned with the menu rows and a 3px left accent bar.
     lw $a0, PALETTE_SELECTED_ROW($s5)
@@ -209,6 +229,10 @@ p3p_config_draw_hook:
     lui $t1, %hi(always_great_description)
     addiu $t1, $t1, %lo(always_great_description)
     xori $t2, $t0, ALWAYS_GREAT_ROW
+    movz $a3, $t1, $t2
+    lui $t1, %hi(persona_restore_description)
+    addiu $t1, $t1, %lo(persona_restore_description)
+    xori $t2, $t0, PERSONA_RESTORE_ROW
     movz $a3, $t1, $t2
     lui $t1, %hi(inherit_type_description)
     addiu $t1, $t1, %lo(inherit_type_description)
