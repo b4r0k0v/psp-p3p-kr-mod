@@ -9,6 +9,7 @@ from checks.runner import HookRunner
 from common.binary import require
 from common.elf import Elf
 from common.iso9660 import file_extent
+from common.ucks45140 import DEFAULT_PAYLOAD, PAYLOAD_SECTION
 
 
 GROUPS = {
@@ -34,7 +35,7 @@ def read_eboot(image):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('iso', type=Path, nargs='?')
-    parser.add_argument('--payload', type=Path, default=Path('build/rewards/fusion_hooks.elf'))
+    parser.add_argument('--payload', type=Path, default=DEFAULT_PAYLOAD)
     options = parser.add_mutually_exclusive_group()
     options.add_argument('--list', action='store_true', help='list available groups')
     options.add_argument('--only', metavar='GROUPS', help='comma-separated groups, e.g. save,persona')
@@ -54,7 +55,7 @@ def main():
     eboot = read_eboot(args.iso)
     payload = Elf(args.payload.read_bytes())
     elf = Elf(eboot)
-    embedded = elf.by_name.get('.p3p_rewards')
+    embedded = elf.by_name.get(PAYLOAD_SECTION)
     require(embedded is not None, 'ISO does not contain a P3P mod payload')
     require(elf.contents(embedded) == payload.contents(payload.by_name['.text']),
             'ISO payload differs from --payload')

@@ -4,11 +4,11 @@ from struct import pack_into, unpack_from
 
 from common.binary import require
 from common.elf import PT_LOAD, PT_PSPREL1, REL, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, Elf
-from common.ucks45140 import FUSION_HOOKS, HOOKS
+from common.ucks45140 import HOOKS
 
 
 MASK = 0xffffffff
-HOOK_SITES = {name: address for address, _, name in HOOKS + FUSION_HOOKS}
+HOOK_SITES = {name: address for address, _, name in HOOKS}
 TEST_SITES = {
     HOOK_SITES[name] for name in (
         'p3p_community_affinity_hook', 'p3p_config_input_hook', 'p3p_shrine_wait_hook',

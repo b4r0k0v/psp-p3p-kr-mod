@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test a battle reward multiplier once through the PPSSPP debugger."""
+"""Verify reward sites or control a one-shot XP or money multiplier in PPSSPP."""
 
 import argparse
 import base64

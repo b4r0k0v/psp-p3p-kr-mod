@@ -173,7 +173,8 @@ p3p_split_xp_hook:
 .global p3p_reward_settings
 p3p_reward_settings:
     .ascii "P3PRWD01"
-# Keep the setting words in menu row order.
+# The legacy reward header now covers all mod settings in menu order.
+# Difficulty uses game flags, so the first word corresponds to the XP row.
 .global p3p_xp_mode
 p3p_xp_mode:
     .word 0

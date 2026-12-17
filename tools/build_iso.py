@@ -14,7 +14,7 @@ from common.elf import (
     R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, Elf,
 )
 from common.iso9660 import BLOCK, both_endian, iso_entry, iso_number
-from common.ucks45140 import FUSION_HOOKS, HOOKS
+from common.ucks45140 import DEFAULT_PAYLOAD, HOOKS, PAYLOAD_SECTION
 
 
 ISO_SHA256 = '09868e5bd1e659cb2b1b5ed761bb17a1ef821bc95fc7be42ec4e4d5f5964645d'
@@ -62,8 +62,7 @@ def patch_eboot(decrypted, payload):
                 f'{symbol} is out of menu row order')
     extra_relocs = bytearray()
     patches = []
-    hooks = HOOKS + FUSION_HOOKS
-    for address, expected, symbol in hooks:
+    for address, expected, symbol in HOOKS:
         file_pos = text[1] + address
         require(address + 8 <= text[4] and struct.unpack_from('<2I', decrypted, file_pos) == expected,
                 f'Original instructions mismatch at {address:#x}')
@@ -110,7 +109,7 @@ def patch_eboot(decrypted, payload):
     changed.extend(payload_code)
     strings_offset = len(changed)
     section_name = len(game.names)
-    names = game.names + b'.p3p_rewards\x00'
+    names = game.names + PAYLOAD_SECTION.encode('ascii') + b'\x00'
     changed.extend(names)
     table_offset = align(len(changed), 4)
     changed.extend(bytes(table_offset - len(changed)))
@@ -140,7 +139,7 @@ def patch_eboot(decrypted, payload):
     changed.extend(SECTION_HEADER.pack(section_name, 1, 7, PAYLOAD_ADDRESS, payload_offset, len(payload_code), 0, 0, 4, 0))
 
     built = Elf(changed)
-    require(built.contents(built.by_name['.p3p_rewards']) == payload_code, 'Payload section verification failed')
+    require(built.contents(built.by_name[PAYLOAD_SECTION]) == payload_code, 'Payload section verification failed')
     require(built.contents(built.by_name['.rel.text']).endswith(extra_relocs), 'Relocation verification failed')
     require(built.contents(built.by_name['.rodata.sceModuleInfo']) == game.data[text[3]-shift:text[3]-shift+52],
             'PSP module-info verification failed')
@@ -198,14 +197,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--original', type=Path, required=True)
     parser.add_argument('--decrypted', type=Path, required=True)
-    parser.add_argument('--payload', type=Path)
+    parser.add_argument('--payload', type=Path, default=DEFAULT_PAYLOAD)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     if args.output.exists():
         parser.error(f'output already exists: {args.output}')
     try:
-        payload = args.payload or Path('build/rewards/fusion_hooks.elf')
-        eboot = patch_eboot(args.decrypted.read_bytes(), payload.read_bytes())
+        eboot = patch_eboot(args.decrypted.read_bytes(), args.payload.read_bytes())
         build_iso(args.original, args.output, eboot)
     except (OSError, ValueError, KeyError, struct.error) as error:
         raise SystemExit(str(error)) from error

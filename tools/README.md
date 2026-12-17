@@ -19,12 +19,12 @@
 | 약한 섀도 도주 효과음 교체 | [shadow_flee_se](checks/shadow_flee_se.py) |
 
 ```bash
-python3 tools/check_reward_hooks.py --list
-python3 tools/check_reward_hooks.py build/latest.iso --only save,persona
-python3 tools/check_reward_hooks.py build/latest.iso
+python3 tools/check_hooks.py --list
+python3 tools/check_hooks.py build/latest.iso --only save,persona
+python3 tools/check_hooks.py build/latest.iso
 ```
 
-검증기는 ISO에 삽입된 코드와 기본값 `build/rewards/fusion_hooks.elf`의
+검증기는 ISO에 삽입된 코드와 기본값 `build/mod/hooks.elf`의
 `.text`가 일치하는지 확인한다. 다른 빌드를 검사할 때는 `--payload 경로`로
 해당 ELF를 지정한다. 각 검증은 `0`과 `0x08804000`에서 모의 실행한다.
 PPSSPP에서의 실제 화면과 입력은 별도로 확인한다.
@@ -34,13 +34,13 @@ PPSSPP에서의 실제 화면과 입력은 별도로 확인한다.
 | 작업 | 먼저 읽을 파일 |
 | --- | --- |
 | 훅 위치, 원본 명령어, 대체 심볼 | [common/ucks45140.py](common/ucks45140.py) |
-| EBOOT 패치, 해시 검사, ISO 생성 | [build_reward_iso.py](build_reward_iso.py) |
+| EBOOT 패치, 해시 검사, ISO 생성 | [build_iso.py](build_iso.py) |
 | ISO 경로 탐색, ELF 섹션과 심볼 | [common/iso9660.py](common/iso9660.py), [common/elf.py](common/elf.py) |
 | 검증용 재배치와 MIPS 명령어 | [checks/runner.py](checks/runner.py) |
-| 검증 그룹 등록과 실행 | [check_reward_hooks.py](check_reward_hooks.py) |
+| 검증 그룹 등록과 실행 | [check_hooks.py](check_hooks.py) |
 | 효과음 추출과 변환 | [gen_shadow_flee_se.py](gen_shadow_flee_se.py) |
 | PPSSPP 통신 | [common/ppsspp.py](common/ppsspp.py) |
-| 화면 캡처와 실시간 보상 실험 | [capture_ppsspp.py](capture_ppsspp.py), [test_battle_rewards.py](test_battle_rewards.py) |
+| 화면 캡처와 실시간 보상 실험 | [capture_ppsspp.py](capture_ppsspp.py), [debug_battle_rewards.py](debug_battle_rewards.py) |
 | 한글 문자열 검색과 Ghidra 함수 분석 | [scan_game_text.py](scan_game_text.py), [InspectFunctions.java](InspectFunctions.java) |
 
 새 훅의 검증을 추가할 때는 해당 그룹 파일에 검증 함수를 작성하고
@@ -54,11 +54,11 @@ PSPDEV와 아래 경로에 준비한 원본 ISO 사본 및 복호화 EBOOT 사�
 
 ```bash
 make
-python3 tools/build_reward_iso.py \
+python3 tools/build_iso.py \
   --original build/xdelta-verify/original.iso \
   --decrypted build/xdelta-verify/EBOOT.BIN \
   --output build/check.iso
-python3 tools/check_reward_hooks.py build/check.iso
+python3 tools/check_hooks.py build/check.iso
 ```
 
 PPSSPP 도구는 Windows에서 확인한 디버거 주소와 포트를 `--host`, `--port`로 받는다.

@@ -1,6 +1,6 @@
-BUILD := build/rewards
+BUILD := build/mod
 ORIGINAL_ISO ?= build/xdelta-verify/original.iso
-FUSION_HOOKS := $(BUILD)/fusion_hooks.elf
+MOD_PAYLOAD := $(BUILD)/hooks.elf
 OBJECTS := $(addprefix $(BUILD)/,gameplay_hooks.o mod_settings_menu.o fusion_hooks.o fusion_inheritance.o shrine_hooks.o shrine_selection.o battle_drop_hooks.o battle_drop.o bench_xp_hooks.o bench_xp.o condition_hooks.o condition.o persona_memory_hooks.o persona_memory.o battle_persona_switch_hooks.o battle_persona_switch.o shadow_flee_se_hooks.o save_hooks.o save_settings.o)
 GAMEPLAY_SYMBOLS := \
 	--defsym game_hero_reward_return=0x252c4c \
@@ -76,7 +76,7 @@ GAMEPLAY_SYMBOLS := \
 LINK_PAYLOAD := psp-ld -EL --emit-relocs --section-start=.text=0x6be000 --entry=p3p_base_xp_hook
 
 .PHONY: all
-all: $(FUSION_HOOKS)
+all: $(MOD_PAYLOAD)
 
 $(BUILD):
 	mkdir -p $@
@@ -94,7 +94,7 @@ $(BUILD)/%.o: src/%.c | $(BUILD)
 	psp-gcc -Wall -Wextra -Werror -Os -G0 -mno-abicalls -fno-pic -ffreestanding \
 		-fno-strict-aliasing -fno-jump-tables -fno-tree-switch-conversion -c $< -o $@
 
-$(FUSION_HOOKS): $(OBJECTS)
+$(MOD_PAYLOAD): $(OBJECTS)
 	$(LINK_PAYLOAD) $(GAMEPLAY_SYMBOLS) \
 		--defsym game_fusion_inherit_type_continue=0x5743c \
 		--defsym game_fusion_pool_cleanup=0x57714 \
