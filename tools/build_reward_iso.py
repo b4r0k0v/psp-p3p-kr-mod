@@ -33,6 +33,9 @@ HOOKS = (
     (0x18E94, (0x27BDFFF0, 0x2404000C), 'p3p_new_game_hook'),
     (0x1B62A8, (0x27BDFFF0, 0xAFBF000C), 'p3p_battle_init_hook'),
     (0x1B615C, (0x27BDFFF0, 0xAFB10004), 'p3p_battle_cleanup_hook'),
+    (0x1C7C88, (0x94850014, 0x7C025284), 'p3p_battle_persona_change_done_hook'),
+    (0x1CB4D4, (0x34420400, 0x7C033184), 'p3p_battle_turn_start_hook'),
+    (0x1CB3F0, (0x8C620010, 0x30420020), 'p3p_battle_one_more_hook'),
 )
 FUSION_HOOKS = (
     (0x57434, (0x000310C0, 0x00031840), 'p3p_fusion_inherit_type_hook'),

@@ -21,6 +21,8 @@ TEST_SITES = {
         'p3p_day_condition_hook', 'p3p_fusion_inherit_type_hook',
         'p3p_save_pack_hook', 'p3p_save_load_hook', 'p3p_new_game_hook',
         'p3p_battle_init_hook', 'p3p_battle_cleanup_hook',
+        'p3p_battle_persona_change_done_hook', 'p3p_battle_turn_start_hook',
+        'p3p_battle_one_more_hook',
     )
 }
 
@@ -123,6 +125,7 @@ class HookRunner:
                                 registers_full[rd] = left
                         case 33: registers_full[rd] = left + right
                         case 35: registers_full[rd] = left - right
+                        case 36: registers_full[rd] = left & right
                         case 37: registers_full[rd] = left | right
                         case 38: registers_full[rd] = left ^ right
                         case 42:
@@ -146,7 +149,16 @@ class HookRunner:
                         7: 0 < left < 0x80000000,
                     }[op]
                     branch_target = pc + 4 + displacement * 4 if take else pc + 8
+                case 20 | 21:
+                    take = (left == right) if op == 20 else (left != right)
+                    if take:
+                        branch_target = pc + 4 + displacement * 4
+                    else:
+                        next_pc = pc + 8
                 case 9: registers_full[rt] = left + displacement
+                case 10:
+                    s_left = (left ^ 0x80000000) - 0x80000000
+                    registers_full[rt] = int(s_left < displacement)
                 case 11: registers_full[rt] = int(left < (displacement & MASK))
                 case 12: registers_full[rt] = left & immediate
                 case 13: registers_full[rt] = left | immediate
@@ -156,6 +168,11 @@ class HookRunner:
                     if ((word >> 6) & 31) == 24 and (word & 63) == 32:
                         val = right & 0xffff
                         registers_full[rd] = (val | 0xffff0000) if (val & 0x8000) else val
+                    elif (word & 63) == 4:
+                        pos = (word >> 6) & 31
+                        size = ((word >> 11) & 31) - pos + 1
+                        mask = ((1 << size) - 1) << pos
+                        registers_full[rt] = (right & ~mask) | ((left & ((1 << size) - 1)) << pos)
                     else:
                         raise AssertionError(f'Unsupported instruction {word:#010x} at {pc:#x}')
                 case 33:
@@ -163,7 +180,12 @@ class HookRunner:
                     val = (memory[addr & ~3] >> ((addr & 2) * 8)) & 0xffff
                     registers_full[rt] = (val | 0xffff0000) if (val & 0x8000) else val
                 case 35: registers_full[rt] = memory[(left + displacement) & MASK]
-                case 37: registers_full[rt] = memory[(left + displacement) & MASK] & 0xffff
+                case 36:
+                    addr = (left + displacement) & MASK
+                    registers_full[rt] = (memory[addr & ~3] >> ((addr & 3) * 8)) & 0xff
+                case 37:
+                    addr = (left + displacement) & MASK
+                    registers_full[rt] = (memory[addr & ~3] >> ((addr & 2) * 8)) & 0xffff
                 case 41:
                     addr = (left + displacement) & MASK
                     shift = (addr & 2) * 8
@@ -763,6 +785,125 @@ def check_persona_memory(runner):
     assert stop == 0x20000 and regs[29] == stack and end_calls == [True]
 
 
+def check_battle_persona_switch(runner):
+    symbols = runner.symbols
+    stack = 0x400000
+    state_addr = symbols['p3p_battle_persona_switch_state']
+    stock_max_fn = symbols['game_get_persona_stock_max']
+    equip_slot_fn = symbols['game_get_equipped_persona_slot']
+    record_fn = symbols['game_get_persona_record']
+
+    # 1. p3p_battle_persona_change_done_hook: keeps bit 0x0400 in $v0 and loads $a1 = *(u16*)(a0 + 20).
+    done_start = HOOK_SITES['p3p_battle_persona_change_done_hook']
+    done_cont = symbols['game_battle_persona_change_done_continue']
+    stop, regs = runner.run(
+        done_start, {done_cont - runner.base},
+        {2: 0x1405, 4: 0x100000},
+        {0x100014: 0x00030007},
+    )
+    assert stop == done_cont - runner.base
+    assert regs[2] == 0x1405
+    assert regs[5] == 0x0007
+
+    # Helper to build memory + stubs for turn_start and one_more hooks.
+    def make_env(unit_type, char_id, equipped_slot, stock_ids, ctx_flags=0x0401):
+        ctx_ptr = 0x120000
+        unit_ptr = 0x130000
+        rec_base = 0x140000
+        mem = {
+            ctx_ptr + 0x18: ctx_flags,
+            ctx_ptr + 0x30: unit_ptr,
+            unit_ptr + 0xA0: (unit_type & 0xff) << 16,
+            unit_ptr + 0xA4: char_id & 0xffff,
+            state_addr: 0,
+            state_addr + 4: 0,
+        }
+        for idx, pid in enumerate(stock_ids):
+            mem[rec_base + idx * 0x40] = 1 | ((pid & 0xffff) << 16)
+
+        def stock_max_stub(regs, _mem):
+            regs[2] = 8
+            return regs[31]
+
+        def equip_slot_stub(regs, _mem):
+            regs[2] = equipped_slot & MASK
+            return regs[31]
+
+        def record_stub(regs, _mem):
+            slot = regs[4]
+            if 0 <= slot < len(stock_ids):
+                regs[2] = rec_base + slot * 0x40
+            else:
+                regs[2] = 0
+            return regs[31]
+
+        calls = {
+            stock_max_fn: stock_max_stub,
+            equip_slot_fn: equip_slot_stub,
+            record_fn: record_stub,
+        }
+        return ctx_ptr, mem, calls
+
+    # 2. p3p_battle_turn_start_hook: snapshots protagonist Persona ID and preserves $v0/$v1.
+    ts_start = HOOK_SITES['p3p_battle_turn_start_hook']
+    ts_cont = symbols['game_battle_turn_start_continue']
+    ctx_ptr, mem, calls = make_env(0, 1, 0, [101, 202])
+    stop, regs = runner.run(
+        ts_start, {ts_cont - runner.base},
+        {2: 0x0001, 3: 0x0043, 29: stack, 30: ctx_ptr},
+        mem, calls,
+    )
+    assert stop == ts_cont - runner.base
+    assert regs[29] == stack
+    assert regs[2] == 0x0401
+    assert regs[3] == 0x0003
+    assert mem[state_addr] == 1 and mem[state_addr + 4] == 101
+
+    # 3. p3p_battle_one_more_hook:
+    # 3a) Switched A(101) -> B(202) -> clears bit 0x0400 on 1 MORE, preserves $v1 and computes $v0.
+    om_start = HOOK_SITES['p3p_battle_one_more_hook']
+    om_cont = symbols['game_battle_one_more_continue']
+    ctx_ptr, mem, calls = make_env(0, 1, 1, [101, 202], ctx_flags=0x1405)
+    mem[state_addr] = 1
+    mem[state_addr + 4] = 101
+    mem[0x150010] = 0x00000027
+    stop, regs = runner.run(
+        om_start, {om_cont - runner.base},
+        {3: 0x150000, 29: stack, 30: ctx_ptr},
+        mem, calls,
+    )
+    assert stop == om_cont - runner.base
+    assert regs[29] == stack
+    assert regs[3] == 0x150000
+    assert regs[2] == 0x0020
+    assert (mem[ctx_ptr + 0x18] & 0xffff) == 0x1005
+
+    # 3b) Unchanged or reverted A(101) -> keeps bit 0x0400 on 1 MORE.
+    ctx_ptr, mem, calls = make_env(0, 1, 0, [101, 202], ctx_flags=0x1405)
+    mem[state_addr] = 1
+    mem[state_addr + 4] = 101
+    mem[0x150010] = 0x00000000
+    stop, regs = runner.run(
+        om_start, {om_cont - runner.base},
+        {3: 0x150000, 29: stack, 30: ctx_ptr},
+        mem, calls,
+    )
+    assert stop == om_cont - runner.base
+    assert regs[2] == 0
+    assert (mem[ctx_ptr + 0x18] & 0xffff) == 0x1405
+
+    # 3c) Ally turn_start does not overwrite protagonist snapshot.
+    ctx_ptr, mem, calls = make_env(0, 2, 1, [101, 202], ctx_flags=0x0400)
+    mem[state_addr] = 1
+    mem[state_addr + 4] = 101
+    stop, _ = runner.run(
+        ts_start, {ts_cont - runner.base},
+        {2: 0x0000, 3: 0x0040, 29: stack, 30: ctx_ptr},
+        mem, calls,
+    )
+    assert mem[state_addr] == 1 and mem[state_addr + 4] == 101
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('iso', type=Path)
@@ -783,7 +924,7 @@ def main():
             check_affinity, check_menu, check_shrine,
             check_shrine_selection, check_battle_drop, check_bench_xp,
             check_split_xp, check_condition, check_inherit_type,
-            check_save_extension, check_persona_memory,
+            check_save_extension, check_persona_memory, check_battle_persona_switch,
         ):
             try:
                 check(runner)

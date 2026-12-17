@@ -1,6 +1,6 @@
 BUILD := build/rewards
 FUSION_HOOKS := $(BUILD)/fusion_hooks.elf
-OBJECTS := $(addprefix $(BUILD)/,gameplay_hooks.o mod_settings_menu.o fusion_hooks.o fusion_inheritance.o shrine_hooks.o shrine_selection.o battle_drop_hooks.o battle_drop.o bench_xp_hooks.o bench_xp.o condition_hooks.o condition.o persona_memory_hooks.o persona_memory.o save_hooks.o save_settings.o)
+OBJECTS := $(addprefix $(BUILD)/,gameplay_hooks.o mod_settings_menu.o fusion_hooks.o fusion_inheritance.o shrine_hooks.o shrine_selection.o battle_drop_hooks.o battle_drop.o bench_xp_hooks.o bench_xp.o condition_hooks.o condition.o persona_memory_hooks.o persona_memory.o battle_persona_switch_hooks.o battle_persona_switch.o save_hooks.o save_settings.o)
 GAMEPLAY_SYMBOLS := \
 	--defsym game_hero_reward_return=0x252c4c \
 	--defsym game_persona_max_level=0x252f7c \
@@ -29,6 +29,9 @@ GAMEPLAY_SYMBOLS := \
 	--defsym game_new_game_continue=0x18e9c \
 	--defsym game_battle_init_continue=0x1b62b0 \
 	--defsym game_battle_cleanup_continue=0x1b6164 \
+	--defsym game_battle_persona_change_done_continue=0x1c7c90 \
+	--defsym game_battle_turn_start_continue=0x1cb4dc \
+	--defsym game_battle_one_more_continue=0x1cb3f8 \
 	--defsym game_get_persona_stock_max=0xd720 \
 	--defsym game_get_equipped_persona_slot=0x9cd4 \
 	--defsym game_get_persona_record=0xd7ac \
