@@ -8,11 +8,12 @@ from pathlib import Path
 import struct
 import wave
 
+from common.iso9660 import file_extent
+
 ORIG_VAG_SHA256 = '3b74cdc4c8bd2d4b436cac7db75a03353a72d135c52c031135fdf27e612a5887'
 ORIG_VAG_OFFSET = 0x178F9C
 ORIG_VAG_SIZE = 11296
 SAMPLE_RATE = 22050
-BLOCK = 2048
 
 FILTERS = (
     (0.0, 0.0),
@@ -21,45 +22,6 @@ FILTERS = (
     (98.0 / 64.0, -55.0 / 64.0),
     (122.0 / 64.0, -60.0 / 64.0),
 )
-
-
-def align(value, boundary):
-    return (value + boundary - 1) & -boundary
-
-
-def find_iso_file(iso_f, path_parts):
-    iso_f.seek(16 * BLOCK)
-    pvd = iso_f.read(BLOCK)
-    if pvd[:7] != b'\x01CD001\x01':
-        raise ValueError('Invalid ISO9660 primary volume descriptor')
-    rec = pvd[156:190]
-    for part in path_parts:
-        if (rec[25] & 2) == 0:
-            raise ValueError(f'Expected directory before {part!r}')
-        lba = struct.unpack_from('<I', rec, 2)[0]
-        size = struct.unpack_from('<I', rec, 10)[0]
-        iso_f.seek(lba * BLOCK)
-        directory = iso_f.read(size)
-        pos = 0
-        found = None
-        while pos < len(directory):
-            rec_len = directory[pos]
-            if rec_len == 0:
-                pos = align(pos + 1, BLOCK)
-                continue
-            entry = directory[pos:pos + rec_len]
-            name_len = entry[32]
-            name = entry[33:33 + name_len].split(b';', 1)[0]
-            if name == part:
-                found = entry
-                break
-            pos += rec_len
-        if found is None:
-            raise FileNotFoundError(f'ISO9660 entry not found: {part!r}')
-        rec = found
-    lba = struct.unpack_from('<I', rec, 2)[0]
-    size = struct.unpack_from('<I', rec, 10)[0]
-    return lba * BLOCK, size
 
 
 def read_utf_val(data, pos, ctype, get_str, data_base):
@@ -179,7 +141,7 @@ def decompress_crilayla(src):
 
 def extract_orig_vag(iso_path):
     with iso_path.open('rb') as iso_f:
-        cpk_off, _ = find_iso_file(iso_f, (b'PSP_GAME', b'USRDIR', b'umd0.cpk'))
+        cpk_off, _ = file_extent(iso_f, (b'PSP_GAME', b'USRDIR', b'umd0.cpk'))
         iso_f.seek(cpk_off)
         cpk_hdr = iso_f.read(0x1000)
         if cpk_hdr[:4] != b'CPK ':

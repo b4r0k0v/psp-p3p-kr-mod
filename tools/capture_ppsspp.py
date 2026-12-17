@@ -6,7 +6,7 @@ import base64
 from pathlib import Path
 import time
 
-from test_battle_rewards import Debugger, resume, verify_resumed
+from common.ppsspp import Debugger, resume, verify_resumed
 
 
 def capture(debugger):

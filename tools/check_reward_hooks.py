@@ -5,10 +5,10 @@ import argparse
 from pathlib import Path
 from struct import pack_into, unpack_from
 
-from build_reward_iso import (
-    BLOCK, FUSION_HOOKS, HOOKS, PT_LOAD, PT_PSPREL1, REL, Elf, R_MIPS_26, R_MIPS_HI16,
-    R_MIPS_LO16, iso_entry, iso_number, require,
-)
+from build_reward_iso import FUSION_HOOKS, HOOKS
+from common.binary import require
+from common.elf import PT_LOAD, PT_PSPREL1, REL, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, Elf
+from common.iso9660 import file_extent
 
 
 MASK = 0xffffffff
@@ -29,9 +29,9 @@ TEST_SITES = {
 
 def read_eboot(image):
     with image.open('rb') as source:
-        _, entry, _ = iso_entry(source, (b'PSP_GAME', b'SYSDIR', b'EBOOT.BIN'))
-        source.seek(iso_number(entry, 2) * BLOCK)
-        return source.read(iso_number(entry, 10))
+        offset, size = file_extent(source, (b'PSP_GAME', b'SYSDIR', b'EBOOT.BIN'))
+        source.seek(offset)
+        return source.read(size)
 
 
 def signed16(word):

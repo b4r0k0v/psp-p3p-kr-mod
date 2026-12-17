@@ -81,7 +81,7 @@ all: $(FUSION_HOOKS)
 $(BUILD):
 	mkdir -p $@
 
-$(BUILD)/shadow_flee_se_data.inc: tools/gen_shadow_flee_se.py $(ORIGINAL_ISO) | $(BUILD)
+$(BUILD)/shadow_flee_se_data.inc: tools/gen_shadow_flee_se.py tools/common/iso9660.py tools/common/binary.py $(ORIGINAL_ISO) | $(BUILD)
 	python3 tools/gen_shadow_flee_se.py --iso $(ORIGINAL_ISO) --output $@
 
 $(BUILD)/shadow_flee_se_hooks.o: src/shadow_flee_se_hooks.S $(BUILD)/shadow_flee_se_data.inc | $(BUILD)

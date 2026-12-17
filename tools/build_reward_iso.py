@@ -8,6 +8,13 @@ from pathlib import Path
 import struct
 from tempfile import NamedTemporaryFile
 
+from common.binary import align, require
+from common.elf import (
+    ELF_HEADER, PROGRAM_HEADER, SECTION_HEADER, PT_LOAD, PT_PSPREL1, REL,
+    R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, Elf,
+)
+from common.iso9660 import BLOCK, both_endian, iso_entry, iso_number
+
 
 ISO_SHA256 = '09868e5bd1e659cb2b1b5ed761bb17a1ef821bc95fc7be42ec4e4d5f5964645d'
 ORIGINAL_BOOT_SHA256 = '54c45a0509c94b4109f5ed1f15954599c9a4b2581cb6791a82003f9613c3e5ae'
@@ -45,55 +52,6 @@ FUSION_HOOKS = (
     (0x542A0, (0x02402021, 0x24050010), 'p3p_fusion_help_guide_hook'),
 )
 PAYLOAD_ADDRESS = 0x6BE000
-PT_LOAD, PT_PSPREL1 = 1, 0x700000A0
-R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16 = 4, 5, 6
-ELF_HEADER = struct.Struct('<16sHHIIIIIHHHHHH')
-PROGRAM_HEADER = struct.Struct('<8I')
-SECTION_HEADER = struct.Struct('<10I')
-SYMBOL = struct.Struct('<IIIBBH')
-REL = struct.Struct('<II')
-BLOCK = 2048
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-
-def align(number, boundary):
-    return (number + boundary - 1) & -boundary
-
-
-def name_at(strings, offset):
-    end = strings.index(0, offset)
-    return strings[offset:end].decode('ascii')
-
-
-class Elf:
-    def __init__(self, data):
-        self.data = data
-        self.header = list(ELF_HEADER.unpack_from(data))
-        ident, _, machine, _, _, phoff, shoff, _, ehsize, phsize, phnum, shsize, shnum, names = self.header
-        require(ident[:7] == b'\x7fELF\x01\x01\x01' and machine == 8, 'Expected little-endian MIPS ELF32')
-        require((ehsize, phsize, shsize) == (ELF_HEADER.size, PROGRAM_HEADER.size, SECTION_HEADER.size),
-                'Unexpected ELF table entry sizes')
-        self.programs = [list(PROGRAM_HEADER.unpack_from(data, phoff + index*phsize)) for index in range(phnum)]
-        self.sections = [list(SECTION_HEADER.unpack_from(data, shoff + index*shsize)) for index in range(shnum)]
-        self.names = self.contents(self.sections[names])
-        self.by_name = {name_at(self.names, row[0]): row for row in self.sections}
-
-    def contents(self, section):
-        offset, size = section[4:6]
-        require(offset + size <= len(self.data), 'Section extends beyond the ELF file')
-        return self.data[offset:offset+size]
-
-    def symbols(self):
-        table = self.by_name['.symtab']
-        strings = self.contents(self.sections[table[6]])
-        return {
-            name_at(strings, name): value
-            for name, value, *_ in SYMBOL.iter_unpack(self.contents(table))
-        }
 
 
 def patch_eboot(decrypted, payload):
@@ -221,46 +179,6 @@ def patch_eboot(decrypted, payload):
         require(struct.unpack_from('<2I', changed, offset + shift) == (jump, 0), 'Hook verification failed')
     print(f'Runtime settings at module offset {symbols["p3p_reward_settings"]:#010x}')
     return changed
-
-
-def both_endian(value):
-    return struct.pack('<I', value) + struct.pack('>I', value)
-
-
-def iso_number(record, offset):
-    value = struct.unpack_from('<I', record, offset)[0]
-    require(record[offset:offset+8] == both_endian(value), 'Inconsistent ISO9660 number')
-    return value
-
-
-def iso_entry(iso, path):
-    iso.seek(16*BLOCK)
-    primary = iso.read(BLOCK)
-    require(primary[:7] == b'\x01CD001\x01' and primary[128:132] == b'\x00\x08\x08\x00',
-            'Unexpected ISO9660 primary descriptor')
-    record = primary[156:190]
-    for component in path:
-        require(record[25] & 2, 'Expected an ISO9660 directory')
-        base = iso_number(record, 2)*BLOCK
-        size = iso_number(record, 10)
-        iso.seek(base)
-        directory = iso.read(size)
-        require(len(directory) == size, 'Truncated ISO9660 directory')
-        offset = 0
-        while offset < size:
-            length = directory[offset]
-            if length == 0:
-                offset = align(offset + 1, BLOCK)
-                continue
-            record = directory[offset:offset+length]
-            require(len(record) >= 34 and len(record) >= 33+record[32], 'Truncated ISO9660 directory record')
-            name = record[33:33+record[32]].split(b';', 1)[0]
-            if name == component:
-                break
-            offset += length
-        else:
-            raise ValueError(f'ISO9660 entry not found: {component!r}')
-    return base + offset, record, primary
 
 
 def build_iso(source, target, eboot):
