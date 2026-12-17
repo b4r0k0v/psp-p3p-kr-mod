@@ -36,6 +36,7 @@ HOOKS = (
     (0x1C7C88, (0x94850014, 0x7C025284), 'p3p_battle_persona_change_done_hook'),
     (0x1CB4D4, (0x34420400, 0x7C033184), 'p3p_battle_turn_start_hook'),
     (0x1CB3F0, (0x8C620010, 0x30420020), 'p3p_battle_one_more_hook'),
+    (0x2B3C5C, (0x8FA60000, 0x24070001), 'p3p_shadow_flee_se_hook'),
 )
 FUSION_HOOKS = (
     (0x57434, (0x000310C0, 0x00031840), 'p3p_fusion_inherit_type_hook'),
