@@ -1,7 +1,7 @@
 BUILD := build/mod
 ORIGINAL_ISO ?= build/xdelta-verify/original.iso
 MOD_PAYLOAD := $(BUILD)/hooks.elf
-OBJECTS := $(addprefix $(BUILD)/,gameplay_hooks.o mod_settings_menu.o fusion_hooks.o fusion_inheritance.o shrine_hooks.o shrine_selection.o battle_drop_hooks.o battle_drop.o bench_xp_hooks.o bench_xp.o condition_hooks.o condition.o persona_memory_hooks.o persona_memory.o battle_persona_switch_hooks.o battle_persona_switch.o instant_analyze_hooks.o default_tactics_hooks.o shadow_flee_se_hooks.o save_hooks.o save_settings.o)
+OBJECTS := $(addprefix $(BUILD)/,gameplay_hooks.o mod_settings_menu.o fusion_hooks.o fusion_inheritance.o shrine_hooks.o shrine_selection.o battle_drop_hooks.o battle_drop.o bench_xp_hooks.o bench_xp.o condition_hooks.o condition.o persona_memory_hooks.o persona_memory.o battle_persona_switch_hooks.o battle_persona_switch.o instant_analyze_hooks.o shuffle_manual_hooks.o shuffle_manual.o default_tactics_hooks.o shadow_flee_se_hooks.o save_hooks.o save_settings.o)
 GAMEPLAY_SYMBOLS := \
 	--defsym game_hero_reward_return=0x252c4c \
 	--defsym game_persona_max_level=0x252f7c \
@@ -76,7 +76,18 @@ GAMEPLAY_SYMBOLS := \
 	--defsym game_default_tactics_continue=0xa020 \
 	--defsym game_set_tactics=0xa5bc \
 	--defsym game_analyze_wait_start=0x1ccdc4 \
-	--defsym game_analyze_complete_now=0x1ccc5c
+	--defsym game_analyze_complete_now=0x1ccc5c \
+	--defsym game_shuffle_pattern_continue=0x14ae68 \
+	--defsym game_shuffle_flip_continue=0x151714 \
+	--defsym game_shuffle_flip_skip=0x151720 \
+	--defsym game_shuffle_orbit_start_continue=0x1513e4 \
+	--defsym game_shuffle_orbit_start_skip=0x1513fc \
+	--defsym game_shuffle_input_loop=0x1510c0 \
+	--defsym game_shuffle_input_confirm=0x15123c \
+	--defsym game_shuffle_card_idle=0x14b698 \
+	--defsym game_shuffle_orbit_move=0x14ba30 \
+	--defsym game_shuffle_layout_continue=0x149dbc \
+	--defsym game_shuffle_layout_2card=0x149e34
 LINK_PAYLOAD := psp-ld -EL --emit-relocs --section-start=.text=0x6be000 --entry=p3p_base_xp_hook
 
 .PHONY: all

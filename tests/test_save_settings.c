@@ -13,6 +13,7 @@ volatile uint32_t p3p_shrine_wait_one_day = 0;
 volatile uint32_t p3p_community_affinity_zero = 0;
 volatile uint32_t p3p_persona_restore = 0;
 volatile uint32_t p3p_instant_analyze = 0;
+volatile uint32_t p3p_shuffle_manual = 0;
 
 static int g_apply_always_great_calls = 0;
 static int g_persona_memory_reset_calls = 0;
@@ -58,7 +59,7 @@ static uint32_t fnv_word(uint32_t h, uint32_t w) {
 
 static void set_all(uint32_t xp, uint32_t money, uint32_t bench, uint32_t drop,
                     uint32_t great, uint32_t inherit, uint32_t shrine, uint32_t comm,
-                    uint32_t restore, uint32_t analyze) {
+                    uint32_t restore, uint32_t analyze, uint32_t shuffle) {
     p3p_xp_mode = xp;
     p3p_money_mode = money;
     p3p_bench_xp = bench;
@@ -69,11 +70,12 @@ static void set_all(uint32_t xp, uint32_t money, uint32_t bench, uint32_t drop,
     p3p_community_affinity_zero = comm;
     p3p_persona_restore = restore;
     p3p_instant_analyze = analyze;
+    p3p_shuffle_manual = shuffle;
 }
 
 static void assert_all(uint32_t xp, uint32_t money, uint32_t bench, uint32_t drop,
                        uint32_t great, uint32_t inherit, uint32_t shrine, uint32_t comm,
-                       uint32_t restore, uint32_t analyze) {
+                       uint32_t restore, uint32_t analyze, uint32_t shuffle) {
     assert(p3p_xp_mode == xp);
     assert(p3p_money_mode == money);
     assert(p3p_bench_xp == bench);
@@ -84,6 +86,7 @@ static void assert_all(uint32_t xp, uint32_t money, uint32_t bench, uint32_t dro
     assert(p3p_community_affinity_zero == comm);
     assert(p3p_persona_restore == restore);
     assert(p3p_instant_analyze == analyze);
+    assert(p3p_shuffle_manual == shuffle);
 }
 
 static void write_custom_block(uint8_t *buf, uint32_t magic, uint32_t version,
@@ -112,106 +115,112 @@ int main(void) {
 
     /* 1. Round-trip with always_great=1 and always_great=0 */
     memset(buf, 0, sizeof(buf));
-    set_all(4u, 2u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
+    set_all(4u, 2u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
     p3p_save_write_settings(buf, sizeof(buf));
     assert(read_le32(buf + TEST_BLOCK_OFFSET) == TEST_MAGIC);
     assert(read_le32(buf + TEST_BLOCK_OFFSET + 4u) == 1u);
-    assert(read_le32(buf + TEST_BLOCK_OFFSET + 8u) == 10u);
+    assert(read_le32(buf + TEST_BLOCK_OFFSET + 8u) == 11u);
 
-    set_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
+    set_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
     g_apply_always_great_calls = 0;
     p3p_save_read_settings(buf, sizeof(buf));
-    assert_all(4u, 2u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
+    assert_all(4u, 2u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
     assert(g_apply_always_great_calls == 1);
 
-    set_all(1u, 3u, 0u, 1u, 0u, 1u, 0u, 1u, 0u, 1u);
+    set_all(1u, 3u, 0u, 1u, 0u, 1u, 0u, 1u, 0u, 1u, 0u);
     p3p_save_write_settings(buf, sizeof(buf));
-    set_all(4u, 4u, 1u, 0u, 1u, 0u, 1u, 0u, 1u, 0u);
+    set_all(4u, 4u, 1u, 0u, 1u, 0u, 1u, 0u, 1u, 0u, 1u);
     g_apply_always_great_calls = 0;
     p3p_save_read_settings(buf, sizeof(buf));
-    assert_all(1u, 3u, 0u, 1u, 0u, 1u, 0u, 1u, 0u, 1u);
+    assert_all(1u, 3u, 0u, 1u, 0u, 1u, 0u, 1u, 0u, 1u, 0u);
     assert(g_apply_always_great_calls == 0);
 
     /* 2. Uninitialized (zeroed) legacy save resets to defaults */
     memset(buf, 0, sizeof(buf));
-    set_all(2u, 2u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
+    set_all(2u, 2u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
     g_apply_always_great_calls = 0;
     p3p_save_read_settings(buf, sizeof(buf));
-    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
+    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
     assert(g_apply_always_great_calls == 0);
 
     /* 3. Corruption & invalid header fallbacks */
-    uint32_t valid_vals[10] = {3u, 1u, 1u, 0u, 1u, 1u, 0u, 1u, 1u, 1u};
-    write_custom_block(buf, TEST_MAGIC ^ 1u, 1u, 10u, valid_vals, 0);
-    set_all(1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
+    uint32_t valid_vals[11] = {3u, 1u, 1u, 0u, 1u, 1u, 0u, 1u, 1u, 1u, 1u};
+    write_custom_block(buf, TEST_MAGIC ^ 1u, 1u, 11u, valid_vals, 0);
+    set_all(1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
     p3p_save_read_settings(buf, sizeof(buf));
-    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
+    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
 
-    write_custom_block(buf, TEST_MAGIC, 1u, 10u, valid_vals, 1);
-    set_all(1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
+    write_custom_block(buf, TEST_MAGIC, 1u, 11u, valid_vals, 1);
+    set_all(1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
     p3p_save_read_settings(buf, sizeof(buf));
-    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
+    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
 
-    write_custom_block(buf, TEST_MAGIC, 0u, 10u, valid_vals, 0);
-    set_all(1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
+    write_custom_block(buf, TEST_MAGIC, 0u, 11u, valid_vals, 0);
+    set_all(1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
     p3p_save_read_settings(buf, sizeof(buf));
-    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
+    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
 
     write_custom_block(buf, TEST_MAGIC, 1u, 0u, valid_vals, 0);
-    set_all(1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
+    set_all(1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
     p3p_save_read_settings(buf, sizeof(buf));
-    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
+    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
 
-    uint32_t vals13[13] = {1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 0u, 0u, 0u};
+    uint32_t vals13[13] = {1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 0u, 0u};
     write_custom_block(buf, TEST_MAGIC, 1u, 13u, vals13, 0);
-    set_all(1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
+    set_all(1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
     p3p_save_read_settings(buf, sizeof(buf));
-    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
+    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
 
     /* 4. Out-of-range value clamping with valid checksum */
-    uint32_t oob_vals[10] = {5u, 4u, 2u, 1u, 0u, 1u, 99u, 1u, 7u, 2u};
-    write_custom_block(buf, TEST_MAGIC, 1u, 10u, oob_vals, 0);
+    uint32_t oob_vals[11] = {5u, 4u, 2u, 1u, 0u, 1u, 99u, 1u, 7u, 2u, 3u};
+    write_custom_block(buf, TEST_MAGIC, 1u, 11u, oob_vals, 0);
     p3p_save_read_settings(buf, sizeof(buf));
-    assert_all(0u, 4u, 0u, 1u, 0u, 1u, 0u, 1u, 0u, 0u);
+    assert_all(0u, 4u, 0u, 1u, 0u, 1u, 0u, 1u, 0u, 0u, 0u);
 
-    /* 5. Forward/backward version compatibility (v1.0.0 8-item & v1.1..v1.4 9-item saves) */
+    /* 5. Forward/backward version compatibility (8/9/10-item legacy & 12-item future) */
     uint32_t v100_vals[8] = {2u, 3u, 1u, 1u, 0u, 1u, 1u, 1u};
     write_custom_block(buf, TEST_MAGIC, 1u, 8u, v100_vals, 0);
-    set_all(4u, 4u, 0u, 0u, 1u, 0u, 0u, 0u, 1u, 1u);
+    set_all(4u, 4u, 0u, 0u, 1u, 0u, 0u, 0u, 1u, 1u, 1u);
     p3p_save_read_settings(buf, sizeof(buf));
-    assert_all(2u, 3u, 1u, 1u, 0u, 1u, 1u, 1u, 0u, 0u);
+    assert_all(2u, 3u, 1u, 1u, 0u, 1u, 1u, 1u, 0u, 0u, 0u);
 
     uint32_t v140_vals[9] = {1u, 4u, 0u, 1u, 0u, 1u, 0u, 1u, 1u};
     write_custom_block(buf, TEST_MAGIC, 1u, 9u, v140_vals, 0);
-    set_all(4u, 0u, 1u, 0u, 1u, 0u, 1u, 0u, 0u, 1u);
+    set_all(4u, 0u, 1u, 0u, 1u, 0u, 1u, 0u, 0u, 1u, 1u);
     p3p_save_read_settings(buf, sizeof(buf));
-    assert_all(1u, 4u, 0u, 1u, 0u, 1u, 0u, 1u, 1u, 0u);
+    assert_all(1u, 4u, 0u, 1u, 0u, 1u, 0u, 1u, 1u, 0u, 0u);
 
-    uint32_t new_vals[11] = {1u, 2u, 1u, 0u, 1u, 0u, 1u, 0u, 1u, 1u, 1u};
-    write_custom_block(buf, TEST_MAGIC, 2u, 11u, new_vals, 0);
+    uint32_t v150_vals[10] = {2u, 1u, 1u, 0u, 1u, 0u, 1u, 0u, 1u, 1u};
+    write_custom_block(buf, TEST_MAGIC, 1u, 10u, v150_vals, 0);
+    set_all(4u, 0u, 0u, 1u, 0u, 1u, 0u, 1u, 0u, 0u, 1u);
+    p3p_save_read_settings(buf, sizeof(buf));
+    assert_all(2u, 1u, 1u, 0u, 1u, 0u, 1u, 0u, 1u, 1u, 0u);
+
+    uint32_t new_vals[12] = {1u, 2u, 1u, 0u, 1u, 0u, 1u, 0u, 1u, 1u, 1u, 1u};
+    write_custom_block(buf, TEST_MAGIC, 2u, 12u, new_vals, 0);
     g_apply_always_great_calls = 0;
     p3p_save_read_settings(buf, sizeof(buf));
-    assert_all(1u, 2u, 1u, 0u, 1u, 0u, 1u, 0u, 1u, 1u);
+    assert_all(1u, 2u, 1u, 0u, 1u, 0u, 1u, 0u, 1u, 1u, 1u);
     assert(g_apply_always_great_calls == 1);
 
     /* 6. Short buffer and NULL guards */
     memset(buf, 0xaa, sizeof(buf));
-    set_all(3u, 3u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
+    set_all(3u, 3u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
     p3p_save_write_settings(NULL, sizeof(buf));
     p3p_save_write_settings(buf, TEST_BLOCK_OFFSET + 63u);
     assert(buf[TEST_BLOCK_OFFSET] == 0xaa);
 
     p3p_save_read_settings(NULL, sizeof(buf));
-    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
-    set_all(3u, 3u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
+    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
+    set_all(3u, 3u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
     p3p_save_read_settings(buf, TEST_BLOCK_OFFSET + 63u);
-    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
+    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
 
     /* 7. Explicit reset */
-    set_all(4u, 4u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
+    set_all(4u, 4u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u);
     g_persona_memory_reset_calls = 0;
     p3p_reset_mod_settings();
-    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
+    assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
     assert(g_persona_memory_reset_calls == 1);
 
     puts("All host save_settings tests passed.");

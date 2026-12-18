@@ -17,6 +17,7 @@
 | 합체 스킬 계승 타입 | [fusion](checks/fusion.py) |
 | 커뮤 호감도 판정 | [affinity](checks/affinity.py) |
 | 애널라이즈 즉시 완료 | [analyze](checks/analyze.py) |
+| 셔플 타임 수동 선택 | [shuffle](checks/shuffle.py) |
 | 전투 동료 작전 기본값 | [tactics](checks/tactics.py) |
 | 약한 섀도 도주 효과음 교체 | [shadow_flee_se](checks/shadow_flee_se.py) |
 

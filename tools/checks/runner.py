@@ -18,8 +18,9 @@ TEST_SITES = {
         'p3p_save_pack_hook', 'p3p_save_load_hook', 'p3p_new_game_hook',
         'p3p_battle_init_hook', 'p3p_battle_cleanup_hook',
         'p3p_battle_persona_change_done_hook', 'p3p_battle_turn_start_hook',
-        'p3p_battle_one_more_hook', 'p3p_instant_analyze_hook', 'p3p_default_tactics_hook',
-        'p3p_shadow_flee_se_hook',
+        'p3p_battle_one_more_hook', 'p3p_instant_analyze_hook', 'p3p_shuffle_pattern_hook',
+        'p3p_shuffle_flip_hook', 'p3p_shuffle_orbit_start_hook', 'p3p_shuffle_input_hook',
+        'p3p_shuffle_layout_hook', 'p3p_default_tactics_hook', 'p3p_shadow_flee_se_hook',
     )
 }
 
