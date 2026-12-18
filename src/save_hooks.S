@@ -73,6 +73,9 @@ p3p_new_game_hook:
     jal p3p_reset_mod_settings
     nop
 
+    jal p3p_init_default_tactics
+    nop
+
     lw $ra, 12($sp)
     addiu $sp, $sp, 16
 

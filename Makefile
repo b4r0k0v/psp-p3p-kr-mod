@@ -1,7 +1,7 @@
 BUILD := build/mod
 ORIGINAL_ISO ?= build/xdelta-verify/original.iso
 MOD_PAYLOAD := $(BUILD)/hooks.elf
-OBJECTS := $(addprefix $(BUILD)/,gameplay_hooks.o mod_settings_menu.o fusion_hooks.o fusion_inheritance.o shrine_hooks.o shrine_selection.o battle_drop_hooks.o battle_drop.o bench_xp_hooks.o bench_xp.o condition_hooks.o condition.o persona_memory_hooks.o persona_memory.o battle_persona_switch_hooks.o battle_persona_switch.o shadow_flee_se_hooks.o save_hooks.o save_settings.o)
+OBJECTS := $(addprefix $(BUILD)/,gameplay_hooks.o mod_settings_menu.o fusion_hooks.o fusion_inheritance.o shrine_hooks.o shrine_selection.o battle_drop_hooks.o battle_drop.o bench_xp_hooks.o bench_xp.o condition_hooks.o condition.o persona_memory_hooks.o persona_memory.o battle_persona_switch_hooks.o battle_persona_switch.o default_tactics_hooks.o shadow_flee_se_hooks.o save_hooks.o save_settings.o)
 GAMEPLAY_SYMBOLS := \
 	--defsym game_hero_reward_return=0x252c4c \
 	--defsym game_persona_max_level=0x252f7c \
@@ -72,7 +72,9 @@ GAMEPLAY_SYMBOLS := \
 	--defsym game_find_sprite=0x2a045c \
 	--defsym game_draw_sprite=0x10cdcc \
 	--defsym game_play_se=0x2b295c \
-	--defsym game_shadow_flee_se_continue=0x2b3c64
+	--defsym game_shadow_flee_se_continue=0x2b3c64 \
+	--defsym game_default_tactics_continue=0xa020 \
+	--defsym game_set_tactics=0xa5bc
 LINK_PAYLOAD := psp-ld -EL --emit-relocs --section-start=.text=0x6be000 --entry=p3p_base_xp_hook
 
 .PHONY: all

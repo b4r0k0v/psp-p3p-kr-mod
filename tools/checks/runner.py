@@ -18,7 +18,7 @@ TEST_SITES = {
         'p3p_save_pack_hook', 'p3p_save_load_hook', 'p3p_new_game_hook',
         'p3p_battle_init_hook', 'p3p_battle_cleanup_hook',
         'p3p_battle_persona_change_done_hook', 'p3p_battle_turn_start_hook',
-        'p3p_battle_one_more_hook', 'p3p_shadow_flee_se_hook',
+        'p3p_battle_one_more_hook', 'p3p_default_tactics_hook', 'p3p_shadow_flee_se_hook',
     )
 }
 
@@ -175,6 +175,11 @@ class HookRunner:
                 case 37:
                     addr = (left + displacement) & MASK
                     registers_full[rt] = (memory[addr & ~3] >> ((addr & 2) * 8)) & 0xffff
+                case 40:
+                    addr = (left + displacement) & MASK
+                    shift = (addr & 3) * 8
+                    base_val = memory.get(addr & ~3, 0)
+                    memory[addr & ~3] = (base_val & ~(0xff << shift)) | ((right & 0xff) << shift)
                 case 41:
                     addr = (left + displacement) & MASK
                     shift = (addr & 2) * 8

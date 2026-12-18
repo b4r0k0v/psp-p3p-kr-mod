@@ -4,7 +4,7 @@
 import argparse
 from pathlib import Path
 
-from checks import affinity, condition, fusion, menu, persona, rewards, save, shadow_flee_se, shrine
+from checks import affinity, condition, fusion, menu, persona, rewards, save, shadow_flee_se, shrine, tactics
 from checks.runner import HookRunner
 from common.binary import require
 from common.elf import Elf
@@ -21,6 +21,7 @@ GROUPS = {
     'fusion': (fusion.check_inherit_type,),
     'save': (save.check_save_extension,),
     'persona': (persona.check_persona_memory, persona.check_battle_persona_switch),
+    'tactics': (tactics.check_default_tactics,),
     'shadow_flee_se': (shadow_flee_se.check_shadow_flee_se,),
 }
 
