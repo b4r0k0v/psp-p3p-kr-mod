@@ -11,6 +11,8 @@ p3p_battle_init_hook:
     sw $a2, 16($sp)
     jal p3p_persona_memory_on_battle_start
     sw $a3, 12($sp)
+    jal p3p_battle_drop_reset
+    nop
     lw $a3, 12($sp)
     lw $a2, 16($sp)
     lw $a1, 20($sp)
@@ -31,6 +33,8 @@ p3p_battle_cleanup_hook:
     sw $a2, 16($sp)
     jal p3p_persona_memory_on_battle_end
     sw $a3, 12($sp)
+    jal p3p_battle_drop_reset
+    nop
     lw $a3, 12($sp)
     lw $a2, 16($sp)
     lw $a1, 20($sp)

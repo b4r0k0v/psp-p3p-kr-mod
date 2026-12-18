@@ -61,7 +61,7 @@ void p3p_persona_memory_on_battle_start(void) {
     p3p_persona_memory_state.persona_id = (uint32_t)pid;
 }
 
-/* Restore the pre-battle Persona after battle cleanup if enabled and still in stock. */
+/* Restore the pre-battle Persona at battle cleanup entry (before teardown) if enabled and still in stock. */
 void p3p_persona_memory_on_battle_end(void) {
     uint32_t active = p3p_persona_memory_state.active;
     int32_t orig_slot = p3p_persona_memory_state.orig_slot;

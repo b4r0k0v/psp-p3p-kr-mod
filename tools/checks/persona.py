@@ -7,10 +7,16 @@ def check_persona_memory(runner):
     init_start = HOOK_SITES['p3p_battle_init_hook']
     init_cont = symbols['game_battle_init_continue']
     on_start_fn = symbols['p3p_persona_memory_on_battle_start']
+    drop_reset_fn = symbols['p3p_battle_drop_reset']
     start_calls = []
+    init_drop_reset_calls = []
 
     def on_start_stub(regs, _mem):
         start_calls.append(True)
+        return regs[31]
+
+    def on_init_drop_reset_stub(regs, _mem):
+        init_drop_reset_calls.append(True)
         return regs[31]
 
     def init_cont_stub(regs, mem):
@@ -23,17 +29,27 @@ def check_persona_memory(runner):
     stop, regs = runner.run(
         init_start, {0x10e4},
         {4: 0xdead0001, 29: stack, 31: 0x10e4 + runner.base},
-        {}, {on_start_fn: on_start_stub, init_cont: init_cont_stub},
+        {}, {
+            on_start_fn: on_start_stub,
+            drop_reset_fn: on_init_drop_reset_stub,
+            init_cont: init_cont_stub,
+        },
     )
-    assert stop == 0x10e4 and regs[29] == stack and start_calls == [True]
+    assert stop == 0x10e4 and regs[29] == stack
+    assert start_calls == [True] and init_drop_reset_calls == [True]
 
     cleanup_start = HOOK_SITES['p3p_battle_cleanup_hook']
     cleanup_cont = symbols['game_battle_cleanup_continue']
     on_end_fn = symbols['p3p_persona_memory_on_battle_end']
     end_calls = []
+    cleanup_drop_reset_calls = []
 
     def on_end_stub(regs, _mem):
         end_calls.append(True)
+        return regs[31]
+
+    def on_cleanup_drop_reset_stub(regs, _mem):
+        cleanup_drop_reset_calls.append(True)
         return regs[31]
 
     def cleanup_cont_stub(regs, mem):
@@ -45,9 +61,14 @@ def check_persona_memory(runner):
     stop, regs = runner.run(
         cleanup_start, {0x20000},
         {17: 0xabcdef01, 29: stack, 31: 0x20000 + runner.base},
-        {}, {on_end_fn: on_end_stub, cleanup_cont: cleanup_cont_stub},
+        {}, {
+            on_end_fn: on_end_stub,
+            drop_reset_fn: on_cleanup_drop_reset_stub,
+            cleanup_cont: cleanup_cont_stub,
+        },
     )
-    assert stop == 0x20000 and regs[29] == stack and end_calls == [True]
+    assert stop == 0x20000 and regs[29] == stack
+    assert end_calls == [True] and cleanup_drop_reset_calls == [True]
 
 
 def check_battle_persona_switch(runner):

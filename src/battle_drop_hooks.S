@@ -24,4 +24,4 @@ p3p_battle_drop_hook:
 .balign 4
 .global p3p_battle_drop_state
 p3p_battle_drop_state:
-    .space 128
+    .space 280

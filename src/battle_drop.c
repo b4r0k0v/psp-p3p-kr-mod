@@ -7,7 +7,7 @@ typedef struct {
 
 enum {
     MAX_VANILLA_DROPS = 3,
-    MAX_CANDIDATES = 13,
+    MAX_CANDIDATES = 32,
     ENEMY_COUNT = 336,
     ENEMY_RECORD_SIZE = 62,
     ENEMY_UNIT_FLAG = 4,
@@ -34,13 +34,20 @@ typedef struct {
     int32_t count;
     uint8_t *owner;
     uint32_t rng;
-    uint32_t pad;
+    uint32_t seeded;
     BattleDropCandidate items[MAX_CANDIDATES];
 } BattleDropState;
 
-_Static_assert(sizeof(BattleDropState) <= 128, "Battle drop state exceeds its allocation");
+_Static_assert(sizeof(BattleDropState) <= 280, "Battle drop state exceeds its allocation");
 
 extern volatile BattleDropState p3p_battle_drop_state;
+
+void p3p_battle_drop_reset(void)
+{
+    p3p_battle_drop_state.count = 0;
+    p3p_battle_drop_state.owner = 0;
+    p3p_battle_drop_state.seeded = 0;
+}
 
 static uint16_t next_rand16(void)
 {
@@ -54,16 +61,19 @@ static uint16_t next_rand16(void)
     return (uint16_t)(x >> 16);
 }
 
-static void add_candidate(uint16_t item_id, uint8_t priority)
+static void add_candidate_qty(uint16_t item_id, uint16_t qty, uint8_t priority)
 {
-    if (!item_id)
+    if (!item_id || !qty)
         return;
+
+    if (qty > ITEM_QTY_CAP)
+        qty = ITEM_QTY_CAP;
 
     int count = p3p_battle_drop_state.count;
     for (int i = 0; i < count; ++i) {
         if (p3p_battle_drop_state.items[i].id == item_id) {
-            if (p3p_battle_drop_state.items[i].qty < ITEM_QTY_CAP)
-                ++p3p_battle_drop_state.items[i].qty;
+            uint32_t sum = (uint32_t)p3p_battle_drop_state.items[i].qty + qty;
+            p3p_battle_drop_state.items[i].qty = (uint16_t)(sum > ITEM_QTY_CAP ? ITEM_QTY_CAP : sum);
             if (priority)
                 p3p_battle_drop_state.items[i].priority = 1;
             return;
@@ -72,7 +82,7 @@ static void add_candidate(uint16_t item_id, uint8_t priority)
 
     if (count < MAX_CANDIDATES) {
         p3p_battle_drop_state.items[count].id = item_id;
-        p3p_battle_drop_state.items[count].qty = 1;
+        p3p_battle_drop_state.items[count].qty = qty;
         p3p_battle_drop_state.items[count].key = next_rand16();
         p3p_battle_drop_state.items[count].priority = priority;
         p3p_battle_drop_state.items[count].pad = 0;
@@ -80,23 +90,53 @@ static void add_candidate(uint16_t item_id, uint8_t priority)
         return;
     }
 
-    if (priority) {
-        int replace_idx = -1;
-        uint16_t max_key = 0;
-        for (int i = 0; i < count; ++i) {
-            if (p3p_battle_drop_state.items[i].priority == 0 &&
-                (replace_idx < 0 || p3p_battle_drop_state.items[i].key > max_key)) {
-                replace_idx = i;
-                max_key = p3p_battle_drop_state.items[i].key;
-            }
+    int replace_idx = -1;
+    uint16_t max_key = 0;
+    for (int i = 0; i < count; ++i) {
+        if (p3p_battle_drop_state.items[i].priority == 0 &&
+            (replace_idx < 0 || p3p_battle_drop_state.items[i].key > max_key)) {
+            replace_idx = i;
+            max_key = p3p_battle_drop_state.items[i].key;
         }
-        if (replace_idx >= 0) {
+    }
+    if (replace_idx < 0)
+        return;
+
+    if (priority) {
+        p3p_battle_drop_state.items[replace_idx].id = item_id;
+        p3p_battle_drop_state.items[replace_idx].qty = qty;
+        p3p_battle_drop_state.items[replace_idx].key = next_rand16();
+        p3p_battle_drop_state.items[replace_idx].priority = 1;
+        p3p_battle_drop_state.items[replace_idx].pad = 0;
+    } else {
+        uint16_t new_key = next_rand16();
+        if (new_key < max_key) {
             p3p_battle_drop_state.items[replace_idx].id = item_id;
-            p3p_battle_drop_state.items[replace_idx].qty = 1;
-            p3p_battle_drop_state.items[replace_idx].key = next_rand16();
-            p3p_battle_drop_state.items[replace_idx].priority = 1;
+            p3p_battle_drop_state.items[replace_idx].qty = qty;
+            p3p_battle_drop_state.items[replace_idx].key = new_key;
+            p3p_battle_drop_state.items[replace_idx].priority = 0;
             p3p_battle_drop_state.items[replace_idx].pad = 0;
         }
+    }
+}
+
+static void add_candidate(uint16_t item_id, uint8_t priority)
+{
+    add_candidate_qty(item_id, 1, priority);
+}
+
+static void seed_preexisting_drops(const uint8_t *btl)
+{
+    int32_t existing = *(const int32_t *)(btl + RESULT_COUNT_OFFSET);
+    if (existing <= 0)
+        return;
+    if (existing > MAX_VANILLA_DROPS)
+        existing = MAX_VANILLA_DROPS;
+
+    const BattleDropEntry *vanilla = (const BattleDropEntry *)(btl + RESULT_ITEMS_OFFSET);
+    for (int32_t i = 0; i < existing; ++i) {
+        if (vanilla[i].id && vanilla[i].qty)
+            add_candidate_qty(vanilla[i].id, vanilla[i].qty, 1);
     }
 }
 
@@ -169,10 +209,13 @@ void p3p_collect_enemy_drops(const uint8_t *slot, const uint8_t *unit_data)
     if (!btl)
         return;
 
-    if (*(int32_t *)(btl + RESULT_COUNT_OFFSET) == 0 || p3p_battle_drop_state.owner != btl) {
+    if (!p3p_battle_drop_state.seeded || p3p_battle_drop_state.owner != btl ||
+        *(const int32_t *)(btl + RESULT_COUNT_OFFSET) == 0) {
         p3p_battle_drop_state.count = 0;
         p3p_battle_drop_state.owner = btl;
+        p3p_battle_drop_state.seeded = 1u;
         p3p_battle_drop_state.rng ^= (uint32_t)(uintptr_t)btl + 0x9e3779b9u;
+        seed_preexisting_drops(btl);
     }
 
     if (unit_data && (*(const uint16_t *)unit_data & ENEMY_UNIT_FLAG)) {
