@@ -5,7 +5,7 @@ enum {
     P3P_SAVE_BLOCK_SIZE = 64u,
     P3P_SAVE_MAGIC = 0x314D3350u,
     P3P_SAVE_VERSION = 1u,
-    P3P_SAVE_COUNT = 9u,
+    P3P_SAVE_COUNT = 10u,
     P3P_SAVE_MAX_COUNT = 12u,
     P3P_FNV_INIT = 0x811C9DC5u,
     P3P_FNV_PRIME = 0x01000193u,
@@ -21,6 +21,7 @@ extern volatile uint32_t p3p_ignore_inherit_type;
 extern volatile uint32_t p3p_shrine_wait_one_day;
 extern volatile uint32_t p3p_community_affinity_zero;
 extern volatile uint32_t p3p_persona_restore;
+extern volatile uint32_t p3p_instant_analyze;
 extern void p3p_apply_always_great(void);
 extern void p3p_persona_memory_reset(void);
 #else
@@ -33,6 +34,7 @@ extern volatile uint32_t p3p_ignore_inherit_type;
 extern volatile uint32_t p3p_shrine_wait_one_day;
 extern volatile uint32_t p3p_community_affinity_zero;
 extern volatile uint32_t p3p_persona_restore;
+extern volatile uint32_t p3p_instant_analyze;
 extern void p3p_apply_always_great(void);
 extern void p3p_persona_memory_reset(void);
 #endif
@@ -78,6 +80,7 @@ static uint32_t get_setting(uint32_t index) {
     case 6u: return p3p_shrine_wait_one_day;
     case 7u: return p3p_community_affinity_zero;
     case 8u: return p3p_persona_restore;
+    case 9u: return p3p_instant_analyze;
     default: return 0u;
     }
 }
@@ -93,6 +96,7 @@ static void set_setting(uint32_t index, uint32_t val) {
     case 6u: p3p_shrine_wait_one_day = val; break;
     case 7u: p3p_community_affinity_zero = val; break;
     case 8u: p3p_persona_restore = val; break;
+    case 9u: p3p_instant_analyze = val; break;
     default: break;
     }
 }

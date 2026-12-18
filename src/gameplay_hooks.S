@@ -193,6 +193,9 @@ p3p_always_great:
 .global p3p_persona_restore
 p3p_persona_restore:
     .word 0
+.global p3p_instant_analyze
+p3p_instant_analyze:
+    .word 0
 .global p3p_ignore_inherit_type
 p3p_ignore_inherit_type:
     .word 0

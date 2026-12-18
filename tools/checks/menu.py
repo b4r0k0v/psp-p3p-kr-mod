@@ -49,11 +49,12 @@ def check_menu(runner):
     battle_drop, bench_xp = symbols['p3p_battle_drop_100'], symbols['p3p_bench_xp']
     always_great = symbols['p3p_always_great']
     persona_restore = symbols['p3p_persona_restore']
+    instant_analyze = symbols['p3p_instant_analyze']
     inherit_type = symbols['p3p_ignore_inherit_type']
     memory = {
         row: 2, scroll: 3, state: 0, difficulty: 0, affinity: 0, shrine: 0,
         battle_drop: 0, bench_xp: 0, always_great: 0, persona_restore: 0,
-        inherit_type: 0, xp: 0, money: 0, 0x100018: 0,
+        instant_analyze: 0, inherit_type: 0, xp: 0, money: 0, 0x100018: 0,
     }
 
     assert push(1) == 0x12888c and memory[row] == 0 and memory[scroll] == 0 and memory[state] == 1
@@ -76,7 +77,7 @@ def check_menu(runner):
     assert memory[difficulty] == 2 and flags == {4891: 0, 4881: 0, 4889: 0, 4890: 0}
     se_calls.clear()
     push(0x10)
-    assert memory[row] == 9 and memory[scroll] == 5 and se_calls == [(0, 1, 0, 0)]
+    assert memory[row] == 10 and memory[scroll] == 6 and se_calls == [(0, 1, 0, 0)]
     se_calls.clear()
     push(0x20)
     assert (memory[affinity], memory[shrine], memory[always_great]) == (1, 0, 0)
@@ -86,15 +87,19 @@ def check_menu(runner):
     push(0x80)
     assert memory[affinity] == 0
     push(0x10)
-    assert memory[row] == 8 and memory[scroll] == 5
+    assert memory[row] == 9 and memory[scroll] == 6
     push(0x20)
     assert (memory[shrine], memory[inherit_type], memory[always_great]) == (1, 0, 0)
     push(0x10)
-    assert memory[row] == 7 and memory[scroll] == 5
+    assert memory[row] == 8 and memory[scroll] == 6
     push(0x20)
-    assert (memory[inherit_type], memory[persona_restore], memory[always_great]) == (1, 0, 0)
+    assert (memory[inherit_type], memory[instant_analyze], memory[always_great]) == (1, 0, 0)
     push(0x10)
-    assert memory[row] == 6 and memory[scroll] == 5
+    assert memory[row] == 7 and memory[scroll] == 6
+    push(0x20)
+    assert (memory[instant_analyze], memory[persona_restore], memory[always_great]) == (1, 0, 0)
+    push(0x10)
+    assert memory[row] == 6 and memory[scroll] == 6
     push(0x20)
     assert (memory[persona_restore], memory[always_great], memory[battle_drop]) == (1, 0, 0)
     push(0x10)
@@ -113,6 +118,7 @@ def check_menu(runner):
     assert memory[row] == 3 and memory[scroll] == 3
     push(0x20)
     assert (memory[bench_xp], memory[shrine], memory[xp], memory[money]) == (1, 1, 0, 0)
+    push(0x40)
     push(0x40)
     push(0x40)
     push(0x40)
@@ -157,5 +163,7 @@ def check_menu(runner):
     assert memory[row] == 8 and memory[scroll] == 4
     push(0x40)
     assert memory[row] == 9 and memory[scroll] == 5
+    push(0x40)
+    assert memory[row] == 10 and memory[scroll] == 6
     memory[0x100018] = 1
     assert push(1) == 0x128858
