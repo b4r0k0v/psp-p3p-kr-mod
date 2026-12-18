@@ -5,7 +5,7 @@ enum {
     P3P_SAVE_BLOCK_SIZE = 64u,
     P3P_SAVE_MAGIC = 0x314D3350u,
     P3P_SAVE_VERSION = 1u,
-    P3P_SAVE_COUNT = 11u,
+    P3P_SAVE_COUNT = 12u,
     P3P_SAVE_MAX_COUNT = 12u,
     P3P_FNV_INIT = 0x811C9DC5u,
     P3P_FNV_PRIME = 0x01000193u,
@@ -23,8 +23,10 @@ extern volatile uint32_t p3p_community_affinity_zero;
 extern volatile uint32_t p3p_persona_restore;
 extern volatile uint32_t p3p_instant_analyze;
 extern volatile uint32_t p3p_shuffle_manual;
+extern volatile uint32_t p3p_tactics_initialized;
 extern void p3p_apply_always_great(void);
 extern void p3p_persona_memory_reset(void);
+extern void p3p_init_default_tactics(void);
 #else
 extern volatile uint32_t p3p_xp_mode;
 extern volatile uint32_t p3p_money_mode;
@@ -37,8 +39,10 @@ extern volatile uint32_t p3p_community_affinity_zero;
 extern volatile uint32_t p3p_persona_restore;
 extern volatile uint32_t p3p_instant_analyze;
 extern volatile uint32_t p3p_shuffle_manual;
+extern volatile uint32_t p3p_tactics_initialized;
 extern void p3p_apply_always_great(void);
 extern void p3p_persona_memory_reset(void);
+extern void p3p_init_default_tactics(void);
 #endif
 
 static uint32_t read_u32_le(const uint8_t *p) {
@@ -84,6 +88,7 @@ static uint32_t get_setting(uint32_t index) {
     case 8u: return p3p_persona_restore;
     case 9u: return p3p_instant_analyze;
     case 10u: return p3p_shuffle_manual;
+    case 11u: return p3p_tactics_initialized;
     default: return 0u;
     }
 }
@@ -101,6 +106,7 @@ static void set_setting(uint32_t index, uint32_t val) {
     case 8u: p3p_persona_restore = val; break;
     case 9u: p3p_instant_analyze = val; break;
     case 10u: p3p_shuffle_manual = val; break;
+    case 11u: p3p_tactics_initialized = val; break;
     default: break;
     }
 }
@@ -159,27 +165,27 @@ void p3p_save_read_settings(const void *buf, uint32_t total_size) {
     uint32_t count = read_u32_le(src + 8u);
     uint32_t stored_checksum = read_u32_le(src + 12u);
 
-    if (magic != P3P_SAVE_MAGIC || version == 0u || count == 0u || count > P3P_SAVE_MAX_COUNT) {
-        return;
+    if (magic == P3P_SAVE_MAGIC && version != 0u && count != 0u && count <= P3P_SAVE_MAX_COUNT) {
+        uint32_t checksum = P3P_FNV_INIT;
+        checksum = fnv1a_u32(checksum, magic);
+        checksum = fnv1a_u32(checksum, version);
+        checksum = fnv1a_u32(checksum, count);
+        for (uint32_t i = 0; i < count; ++i) {
+            uint32_t val = read_u32_le(src + 16u + i * 4u);
+            checksum = fnv1a_u32(checksum, val);
+        }
+
+        if (checksum == stored_checksum) {
+            uint32_t n = (count < P3P_SAVE_COUNT) ? count : P3P_SAVE_COUNT;
+            for (uint32_t i = 0; i < n; ++i) {
+                uint32_t val = read_u32_le(src + 16u + i * 4u);
+                set_setting(i, sanitize_value(i, val));
+            }
+        }
     }
 
-    uint32_t checksum = P3P_FNV_INIT;
-    checksum = fnv1a_u32(checksum, magic);
-    checksum = fnv1a_u32(checksum, version);
-    checksum = fnv1a_u32(checksum, count);
-    for (uint32_t i = 0; i < count; ++i) {
-        uint32_t val = read_u32_le(src + 16u + i * 4u);
-        checksum = fnv1a_u32(checksum, val);
-    }
-
-    if (checksum != stored_checksum) {
-        return;
-    }
-
-    uint32_t n = (count < P3P_SAVE_COUNT) ? count : P3P_SAVE_COUNT;
-    for (uint32_t i = 0; i < n; ++i) {
-        uint32_t val = read_u32_le(src + 16u + i * 4u);
-        set_setting(i, sanitize_value(i, val));
+    if (p3p_tactics_initialized == 0u) {
+        p3p_init_default_tactics();
     }
 
     if (p3p_always_great != 0u) {

@@ -29,6 +29,7 @@ def check_default_tactics(runner):
         assert memory[buf + 20] == 0x11223304
 
     init_start = symbols['p3p_init_default_tactics'] - runner.base
+    tactics_init_addr = symbols['p3p_tactics_initialized']
     set_tactics_fn = symbols['game_set_tactics']
     ret_off = 0x18e94
     stack = 0x400000
@@ -38,10 +39,11 @@ def check_default_tactics(runner):
         tactics_calls.append((regs[4], regs[5]))
         return regs[31]
 
+    memory = {tactics_init_addr: 0}
     stop, regs = runner.run(
         init_start, {ret_off},
         {16: 0x55667788, 29: stack, 31: ret_off + runner.base},
-        {},
+        memory,
         {set_tactics_fn: set_tactics_stub},
     )
     assert stop == ret_off
@@ -49,3 +51,4 @@ def check_default_tactics(runner):
     assert regs[29] == stack
     assert regs[31] == ret_off + runner.base
     assert tactics_calls == [(cid, 4) for cid in range(2, 11)]
+    assert memory[tactics_init_addr] == 1

@@ -25,7 +25,16 @@ p3p_init_default_tactics:
     bnez    $t0, .Linit_default_tactics_loop
     nop
 
+    lui     $t0, %hi(p3p_tactics_initialized)
+    li      $t1, 1
+    sw      $t1, %lo(p3p_tactics_initialized)($t0)
+
     lw      $s0, 8($sp)
     lw      $ra, 12($sp)
     jr      $ra
     addiu   $sp, $sp, 16
+
+.balign 4
+.globl p3p_tactics_initialized
+p3p_tactics_initialized:
+    .word 0
