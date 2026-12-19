@@ -6,7 +6,7 @@
 
 ![Platform](https://img.shields.io/badge/Platform-PSP%20%2F%20PPSSPP-1E3A8A?style=flat-square)
 ![Target](https://img.shields.io/badge/Target-UCKS45140%20v1.00-2563EB?style=flat-square)
-![Version](https://img.shields.io/badge/Version-v1.7.0-0EA5E9?style=flat-square)
+![Version](https://img.shields.io/badge/Version-v1.8.0-0EA5E9?style=flat-square)
 ![Patch](https://img.shields.io/badge/Patch-xdelta3-0284C7?style=flat-square)
 
 [한눈에 보기](#한눈에-보기) · [모드 설정](#모드-설정) · [상시 개선 기능](#상시-개선-기능) · [패치 적용](#패치-적용) · [안내](#안내)
@@ -77,7 +77,9 @@
 
 ### 1. 페르소나 합체 스킬 수동 계승
 - 합체 결과 미리보기에서 `○`를 누르면 원하는 계승 스킬을 직접 고를 수 있습니다.
-- 방향키로 후보와 설명을 확인하고 `○`로 선택하며, 하단에 **`계승 X/Y`** 진행률이 표시됩니다.
+- 좌측에 **계승 후보 목록 패널**(5줄·스크롤바·현재 순번/전체 개수)이 열리며, `↑` `↓`로 1칸씩, `←` `→`로 페이지 단위로 이동해 우측 `SKILL HELP` 설명을 확인하고 `○`로 선택합니다. *(이미 고른 스킬도 커서를 올려 설명을 볼 수 있으며 재선택은 차단)*
+- **`△`** 로 후보 패널을 숨기거나 다시 열어 결과 페르소나의 스탯을 언제든 확인할 수 있습니다.
+- 좌측 하단 통합 안내 바(`계승 X/Y | ○ 결정 × 취소/이전 △ 스탯/목록`)에서 진행률과 조작법을 한눈에 볼 수 있습니다.
 - 선택 도중 `×`를 누르면 직전 선택 1개를 되돌리고(고른 스킬이 없으면 미리보기로 복귀), 마지막 스킬까지 고르면 합체 확인 대화로 이어집니다. *(계승 가능 스킬·개수는 원본 규칙 유지)*
 
 ### 2. 신사 스킬 카드 복제 대상 선택
@@ -101,7 +103,7 @@
 
 ## 패치 적용
 
-배포용 패치 파일: **[p3p-kr-ucks45140-mod-v1.7.0.xdelta](patches/p3p-kr-ucks45140-mod-v1.7.0.xdelta)**  
+배포용 패치 파일: **[p3p-kr-ucks45140-mod-v1.8.0.xdelta](patches/p3p-kr-ucks45140-mod-v1.8.0.xdelta)**  
 대상 파일: **한국어판 원본 ISO (`UCKS45140 v1.00`)**
 
 ### PC (Windows / macOS / Linux) — Delta Patcher (추천)
@@ -110,7 +112,7 @@
 
 1. 위 패치 파일(`.xdelta`)과 **[Delta Patcher](https://github.com/marco-calautti/DeltaPatcher/releases)** 를 내려받습니다.
 2. 원본 ISO를 복사해 새 파일(예: `p3p-kr-patched.iso`)을 만듭니다. *(Delta Patcher는 선택한 ISO에 바로 패치를 적용하므로, 원본 보호를 위해 반드시 사본을 사용하세요.)*
-3. Delta Patcher를 실행해 **Original file**에 복사한 ISO 사본, **XDelta patch**에 `p3p-kr-ucks45140-mod-v1.7.0.xdelta`를 지정한 뒤 **`Apply patch`** 를 누릅니다.
+3. Delta Patcher를 실행해 **Original file**에 복사한 ISO 사본, **XDelta patch**에 `p3p-kr-ucks45140-mod-v1.8.0.xdelta`를 지정한 뒤 **`Apply patch`** 를 누릅니다.
 4. 완료 메시지가 뜨면 PPSSPP에서 해당 ISO를 열어 플레이합니다.
 
 ### 안드로이드 (PPSSPP 모바일) — UniPatcher
@@ -133,7 +135,7 @@ Get-FileHash "원본.iso"
 `xdelta3` CLI로 직접 적용하려면 원본 ISO와 패치 파일을 같은 폴더에 둔 뒤 아래 명령을 실행하세요.
 
 ```powershell
-xdelta3 -d -s "원본.iso" "p3p-kr-ucks45140-mod-v1.7.0.xdelta" "p3p-kr-patched.iso"
+xdelta3 -d -s "원본.iso" "p3p-kr-ucks45140-mod-v1.8.0.xdelta" "p3p-kr-patched.iso"
 ```
 
 </details>
