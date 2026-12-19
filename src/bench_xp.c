@@ -247,28 +247,31 @@ void p3p_draw_bench_toast(void)
     if (elapsed < FADE_IN_US)
         slide_x = -SLIDE_PX + (int)((elapsed * (uint32_t)SLIDE_PX) / FADE_IN_US);
 
-    const uint32_t *pal = shrine_palettes[game_is_female_route() != 0];
+    const int female = game_is_female_route() != 0;
+    const uint32_t *pal = shrine_palettes[female];
     uint32_t bg_alpha = ((pal[0] & 0xffu) * alpha) / 255u;
     uint32_t bg = (pal[0] & 0xffffff00u) | bg_alpha;
-    uint32_t border = (pal[1] & 0xffffff00u) | alpha;
+    uint32_t header_bg = (pal[4] & 0xffffff00u) | bg_alpha;
+    uint32_t border = (female ? 0xff8ab800u : 0x5eb8f200u) | alpha;
     uint32_t accent_color = (pal[2] & 0xffffff00u) | alpha;
     uint32_t text_color = 0xffffff00u | alpha;
 
     int box_w = 172;
-    int box_h = 26 + (int)count * 16;
+    int box_h = 28 + (int)count * 16;
     int box_x = 12 + slide_x;
     int box_y = 10;
 
     p3p_draw_panel(bg, border, box_x, box_y, box_w, box_h);
+    p3p_shrine_rect(header_bg, box_x + 1, box_y + 1, box_w - 2, 19);
     p3p_shrine_rect(accent_color, box_x, box_y, 3, box_h);
-    p3p_shrine_text(accent_color, box_x + 10, box_y + 3, bench_toast_title);
-    p3p_shrine_rect(border, box_x + 8, box_y + 19, box_w - 16, 1);
+    p3p_shrine_text(accent_color, box_x + 10, box_y + 2, bench_toast_title);
+    p3p_shrine_rect(border, box_x + 3, box_y + 20, box_w - 4, 1);
 
     for (uint32_t i = 0; i < count; ++i) {
         uint8_t cid = p3p_bench_toast_state.entries[i].cid;
         uint8_t old_lv = p3p_bench_toast_state.entries[i].old_lv;
         uint8_t new_lv = p3p_bench_toast_state.entries[i].new_lv;
-        int y = box_y + 23 + (int)i * 16;
+        int y = box_y + 22 + (int)i * 16;
 
         p3p_shrine_text(text_color, box_x + 10, y, p3p_bench_member_name(cid));
 
