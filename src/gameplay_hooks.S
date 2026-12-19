@@ -199,6 +199,9 @@ p3p_instant_analyze:
 .global p3p_shuffle_manual
 p3p_shuffle_manual:
     .word 0
+.global p3p_golden_shadow_stealth
+p3p_golden_shadow_stealth:
+    .word 0
 .global p3p_ignore_inherit_type
 p3p_ignore_inherit_type:
     .word 0

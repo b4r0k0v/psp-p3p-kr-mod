@@ -111,7 +111,7 @@ p3p_config_draw_hook:
     sb $t0, 0($t2)
     li $t0, '1'
     sb $t0, 1($t2)
-    li $t0, '2'
+    li $t0, '3'
     sb $t0, 2($t2)
     sb $zero, 3($t2)
     move $a3, $sp
@@ -161,6 +161,10 @@ p3p_config_draw_hook:
     addiu $t1, $t1, %lo(shuffle_manual_label)
     xori $t2, $s0, SHUFFLE_MANUAL_ROW
     movz $a3, $t1, $t2
+    lui $t1, %hi(golden_shadow_stealth_label)
+    addiu $t1, $t1, %lo(golden_shadow_stealth_label)
+    xori $t2, $s0, GOLDEN_SHADOW_STEALTH_ROW
+    movz $a3, $t1, $t2
     lui $t1, %hi(inherit_type_label)
     addiu $t1, $t1, %lo(inherit_type_label)
     xori $t2, $s0, INHERIT_TYPE_ROW
@@ -190,14 +194,14 @@ p3p_config_draw_hook:
 
     lui $t1, %hi(menu_scroll)
     lw $t1, %lo(menu_scroll)($t1)
-    li $t2, 10
+    li $t2, 9
     mul $t1, $t1, $t2
     addiu $a2, $t1, 73
     lw $a0, PALETTE_SELECTED_ROW($s5)
     li $a1, SCROLLBAR_X
     li $a3, 4
     jal .Ldraw_rect_h
-    li $t0, 52
+    li $t0, 50
 
     # Full-width description panel aligned with the menu rows and a 3px left accent bar.
     lw $a0, PALETTE_SELECTED_ROW($s5)
@@ -249,6 +253,10 @@ p3p_config_draw_hook:
     lui $t1, %hi(shuffle_manual_description)
     addiu $t1, $t1, %lo(shuffle_manual_description)
     xori $t2, $t0, SHUFFLE_MANUAL_ROW
+    movz $a3, $t1, $t2
+    lui $t1, %hi(golden_shadow_stealth_description)
+    addiu $t1, $t1, %lo(golden_shadow_stealth_description)
+    xori $t2, $t0, GOLDEN_SHADOW_STEALTH_ROW
     movz $a3, $t1, $t2
     lui $t1, %hi(inherit_type_description)
     addiu $t1, $t1, %lo(inherit_type_description)

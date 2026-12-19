@@ -39,6 +39,7 @@ HOOKS = (
     (0x15170C, (0x02402021, 0x02202821), 'p3p_shuffle_flip_hook'),
     (0x1513DC, (0x96620000, 0x24030005), 'p3p_shuffle_orbit_start_hook'),
     (0x151230, (0x30422000, 0x5040FFA3), 'p3p_shuffle_input_hook'),
+    (0xDD800, (0x00441023, 0x00021080), 'p3p_golden_shadow_stealth_hook'),
     (0xA018, (0xA6030008, 0xA2000014), 'p3p_default_tactics_hook'),
     (0x2B3C5C, (0x8FA60000, 0x24070001), 'p3p_shadow_flee_se_hook'),
     # Fusion preview and inheritance

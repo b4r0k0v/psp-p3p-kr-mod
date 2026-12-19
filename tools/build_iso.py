@@ -52,8 +52,8 @@ def patch_eboot(decrypted, payload):
     setting_symbols = (
         'p3p_xp_mode', 'p3p_money_mode', 'p3p_bench_xp',
         'p3p_battle_drop_100', 'p3p_always_great', 'p3p_persona_restore',
-        'p3p_instant_analyze', 'p3p_shuffle_manual', 'p3p_ignore_inherit_type',
-        'p3p_shrine_wait_one_day', 'p3p_community_affinity_zero',
+        'p3p_instant_analyze', 'p3p_shuffle_manual', 'p3p_golden_shadow_stealth',
+        'p3p_ignore_inherit_type', 'p3p_shrine_wait_one_day', 'p3p_community_affinity_zero',
     )
     settings_end = settings + 8 + 4*len(setting_symbols)
     require(payload_code[settings:settings_end] == b'P3PRWD01' + bytes(4*len(setting_symbols)),
