@@ -1,8 +1,7 @@
 #include <stdint.h>
-#include "common/game_api.h"
+#include "common/persona.h"
 
 enum {
-    P3P_MAX_PERSONA_STOCK = 12,
     P3P_CMD_FLAG_PERSONA_READY = 0x0400u,
 };
 
@@ -28,19 +27,6 @@ static int is_protagonist_ctx(const void *ctx) {
     return *(const uint16_t *)(unit + 0xA4) == 1u;
 }
 
-static uint16_t current_equipped_persona_id(void) {
-    int32_t slot = (int32_t)game_get_equipped_persona_slot();
-    int32_t stock_max = game_get_persona_stock_max();
-    if (slot < 0 || slot >= stock_max || stock_max <= 0 || stock_max > P3P_MAX_PERSONA_STOCK) {
-        return 0u;
-    }
-    const uint8_t *rec = game_get_persona_record((int16_t)slot);
-    if (!rec) {
-        return 0u;
-    }
-    return *(const uint16_t *)(rec + 2);
-}
-
 /* Clear any saved turn-start Persona snapshot. */
 void p3p_battle_persona_switch_reset(void) {
     p3p_battle_persona_switch_state.valid = 0u;
@@ -52,7 +38,7 @@ void p3p_battle_persona_on_turn_start(void *ctx) {
     if (!is_protagonist_ctx(ctx)) {
         return;
     }
-    uint16_t pid = current_equipped_persona_id();
+    uint16_t pid = get_equipped_persona_id(0);
     if (pid == 0u) {
         p3p_battle_persona_switch_reset();
         return;
@@ -66,7 +52,7 @@ void p3p_battle_persona_on_one_more(void *ctx) {
     if (!is_protagonist_ctx(ctx) || p3p_battle_persona_switch_state.valid == 0u) {
         return;
     }
-    uint16_t cur_pid = current_equipped_persona_id();
+    uint16_t cur_pid = get_equipped_persona_id(0);
     if (cur_pid != 0u && cur_pid != (uint16_t)p3p_battle_persona_switch_state.turn_start_persona_id) {
         uint16_t *flags = (uint16_t *)((uint8_t *)ctx + 0x18);
         *flags &= (uint16_t)~P3P_CMD_FLAG_PERSONA_READY;

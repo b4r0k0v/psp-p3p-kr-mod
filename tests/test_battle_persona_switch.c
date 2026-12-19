@@ -38,9 +38,8 @@ int16_t game_get_equipped_persona_slot(void) {
 }
 
 const uint8_t *game_get_persona_record(int16_t slot) {
-    if (slot < 0 || slot >= g_stock_max || slot >= 12) {
-        return NULL;
-    }
+    assert(g_stock_max > 0 && g_stock_max <= 12);
+    assert(slot >= 0 && slot < g_stock_max);
     uint16_t flags = *(const uint16_t *)(g_stock[slot] + 0);
     if ((flags & 1u) == 0u) {
         return NULL;
@@ -165,6 +164,41 @@ int main(void) {
     set_slot(0, 1u, 101u);
     p3p_battle_persona_on_turn_start(&ctx);
     assert(p3p_battle_persona_switch_state.valid == 0u);
+
+    /* The highest valid stock slot can supply a turn-start ID. */
+    reset_env(12, 11);
+    set_slot(11, 1u, 202u);
+    p3p_battle_persona_on_turn_start(&ctx);
+    assert(p3p_battle_persona_switch_state.valid == 1u);
+    assert(p3p_battle_persona_switch_state.turn_start_persona_id == 202u);
+
+    /* Invalid current snapshots leave 1 MORE flags alone and clear a stale snapshot on turn start. */
+    static const struct {
+        int32_t stock_max;
+        int16_t equipped_slot;
+        uint16_t record_flags;
+        uint16_t persona_id;
+    } invalid_snapshots[] = {
+        {-1, 0, 1u, 101u},
+        {0, 0, 1u, 101u},
+        {13, 0, 1u, 101u},
+        {1, 1, 1u, 101u},
+        {1, 0, 0u, 101u},
+        {1, 0, 1u, 0u},
+    };
+    for (size_t i = 0; i < sizeof(invalid_snapshots) / sizeof(invalid_snapshots[0]); ++i) {
+        p3p_battle_persona_switch_state.valid = 1u;
+        p3p_battle_persona_switch_state.turn_start_persona_id = 202u;
+        g_stock_max = invalid_snapshots[i].stock_max;
+        g_equipped_slot = invalid_snapshots[i].equipped_slot;
+        set_slot(g_equipped_slot, invalid_snapshots[i].record_flags, invalid_snapshots[i].persona_id);
+        ctx.cmd_flags = 0x0401u;
+        p3p_battle_persona_on_one_more(&ctx);
+        assert(ctx.cmd_flags == 0x0401u);
+        p3p_battle_persona_on_turn_start(&ctx);
+        assert(p3p_battle_persona_switch_state.valid == 0u);
+        assert(p3p_battle_persona_switch_state.turn_start_persona_id == 0u);
+    }
 
     puts("test_battle_persona_switch: ALL PASSED");
     return 0;

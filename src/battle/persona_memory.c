@@ -1,10 +1,6 @@
 #include <stdint.h>
-#include "common/game_api.h"
+#include "common/persona.h"
 #include "common/settings.h"
-
-enum {
-    P3P_MAX_PERSONA_STOCK = 12,
-};
 
 typedef struct {
     uint32_t active;
@@ -13,10 +9,6 @@ typedef struct {
 } PersonaMemoryState;
 
 extern volatile PersonaMemoryState p3p_persona_memory_state;
-
-static uint16_t read_persona_id(const uint8_t *rec) {
-    return *(const uint16_t *)(rec + 2);
-}
 
 static void restore_slot(int32_t cur_slot, int32_t target_slot) {
     if (cur_slot != target_slot && game_equip_persona((int16_t)target_slot) != 0) {
@@ -35,25 +27,15 @@ void p3p_persona_memory_reset(void) {
 void p3p_persona_memory_on_battle_start(void) {
     p3p_persona_memory_reset();
 
-    int32_t slot = (int32_t)game_get_equipped_persona_slot();
-    int32_t stock_max = game_get_persona_stock_max();
-    if (slot < 0 || slot >= stock_max || stock_max <= 0 || stock_max > P3P_MAX_PERSONA_STOCK) {
-        return;
-    }
-
-    const uint8_t *rec = game_get_persona_record((int16_t)slot);
-    if (!rec) {
-        return;
-    }
-
-    uint16_t pid = read_persona_id(rec);
-    if (pid == 0u) {
+    int32_t slot = -1;
+    uint16_t id = get_equipped_persona_id(&slot);
+    if (id == 0u) {
         return;
     }
 
     p3p_persona_memory_state.active = 1u;
     p3p_persona_memory_state.orig_slot = slot;
-    p3p_persona_memory_state.persona_id = (uint32_t)pid;
+    p3p_persona_memory_state.persona_id = id;
 }
 
 /* Restore the pre-battle Persona at battle cleanup entry (before teardown) if enabled and still in stock. */
@@ -68,7 +50,7 @@ void p3p_persona_memory_on_battle_end(void) {
     }
 
     int32_t stock_max = game_get_persona_stock_max();
-    if (stock_max <= 0 || stock_max > P3P_MAX_PERSONA_STOCK) {
+    if (!persona_stock_max_is_valid(stock_max)) {
         return;
     }
 

@@ -18,16 +18,27 @@ static uint8_t g_stock[12][52];
 static int g_equip_calls = 0;
 static int16_t g_last_equip_slot = -1;
 static int g_promote_calls = 0;
+static char g_lookup_calls[64];
+static size_t g_lookup_count;
+
+static void record_lookup(char call) {
+    assert(g_lookup_count + 1 < sizeof(g_lookup_calls));
+    g_lookup_calls[g_lookup_count++] = call;
+    g_lookup_calls[g_lookup_count] = '\0';
+}
 
 int32_t game_get_persona_stock_max(void) {
+    record_lookup('M');
     return g_stock_max;
 }
 
 int16_t game_get_equipped_persona_slot(void) {
+    record_lookup('S');
     return g_equipped_slot;
 }
 
 const uint8_t *game_get_persona_record(int16_t slot) {
+    record_lookup('R');
     if (slot < 0 || slot >= g_stock_max || slot >= 12) {
         return NULL;
     }
@@ -79,6 +90,8 @@ static void reset_env(int32_t stock_max, int16_t equipped, uint32_t restore_flag
     g_equip_calls = 0;
     g_last_equip_slot = -1;
     g_promote_calls = 0;
+    g_lookup_count = 0;
+    g_lookup_calls[0] = '\0';
     p3p_persona_restore = restore_flag;
     p3p_persona_memory_reset();
 }
@@ -162,6 +175,30 @@ int main(void) {
     reset_env(6, 0, 1u);
     set_slot(0, 0u, 202u); /* unoccupied flag */
     p3p_persona_memory_on_battle_start();
+    assert(p3p_persona_memory_state.active == 0u);
+
+    /* Lookup order differs between start and cleanup. Cleanup can restore when unequipped. */
+    reset_env(12, 11, 1u);
+    set_slot(11, 1u, 202u);
+    p3p_persona_memory_on_battle_start();
+    assert(strcmp(g_lookup_calls, "SMR") == 0);
+    assert(p3p_persona_memory_state.active == 1u);
+    assert(p3p_persona_memory_state.orig_slot == 11);
+    assert(p3p_persona_memory_state.persona_id == 202u);
+    g_equipped_slot = -1;
+    p3p_persona_memory_on_battle_end();
+    assert(strcmp(g_lookup_calls, "SMRMSRR") == 0);
+    assert(g_equip_calls == 1 && g_last_equip_slot == 11 && g_promote_calls == 1);
+
+    /* Cleanup rejects invalid stock before reading the equipped slot or any record. */
+    reset_env(1, 0, 1u);
+    set_slot(0, 1u, 202u);
+    p3p_persona_memory_on_battle_start();
+    assert(p3p_persona_memory_state.active == 1u);
+    g_stock_max = 13;
+    p3p_persona_memory_on_battle_end();
+    assert(strcmp(g_lookup_calls, "SMRM") == 0);
+    assert(g_equip_calls == 0);
     assert(p3p_persona_memory_state.active == 0u);
 
     puts("All host persona_memory tests passed.");
