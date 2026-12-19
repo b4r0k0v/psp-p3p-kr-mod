@@ -6,7 +6,7 @@
 
 ![Platform](https://img.shields.io/badge/Platform-PSP%20%2F%20PPSSPP-1E3A8A?style=flat-square)
 ![Target](https://img.shields.io/badge/Target-UCKS45140%20v1.00-2563EB?style=flat-square)
-![Version](https://img.shields.io/badge/Version-v1.8.0-0EA5E9?style=flat-square)
+![Version](https://img.shields.io/badge/Version-v1.8.1-0EA5E9?style=flat-square)
 ![Patch](https://img.shields.io/badge/Patch-xdelta3-0284C7?style=flat-square)
 
 [한눈에 보기](#한눈에-보기) · [모드 설정](#모드-설정) · [상시 개선 기능](#상시-개선-기능) · [패치 적용](#패치-적용) · [안내](#안내)
@@ -103,7 +103,7 @@
 
 ## 패치 적용
 
-배포용 패치 파일: **[p3p-kr-ucks45140-mod-v1.8.0.xdelta](patches/p3p-kr-ucks45140-mod-v1.8.0.xdelta)**  
+배포용 패치 파일: **[p3p-kr-ucks45140-mod-v1.8.1.xdelta](patches/p3p-kr-ucks45140-mod-v1.8.1.xdelta)**  
 대상 파일: **한국어판 원본 ISO (`UCKS45140 v1.00`)**
 
 ### PC (Windows / macOS / Linux) — Delta Patcher (추천)
@@ -112,7 +112,7 @@
 
 1. 위 패치 파일(`.xdelta`)과 **[Delta Patcher](https://github.com/marco-calautti/DeltaPatcher/releases)** 를 내려받습니다.
 2. 원본 ISO를 복사해 새 파일(예: `p3p-kr-patched.iso`)을 만듭니다. *(Delta Patcher는 선택한 ISO에 바로 패치를 적용하므로, 원본 보호를 위해 반드시 사본을 사용하세요.)*
-3. Delta Patcher를 실행해 **Original file**에 복사한 ISO 사본, **XDelta patch**에 `p3p-kr-ucks45140-mod-v1.8.0.xdelta`를 지정한 뒤 **`Apply patch`** 를 누릅니다.
+3. Delta Patcher를 실행해 **Original file**에 복사한 ISO 사본, **XDelta patch**에 `p3p-kr-ucks45140-mod-v1.8.1.xdelta`를 지정한 뒤 **`Apply patch`** 를 누릅니다.
 4. 완료 메시지가 뜨면 PPSSPP에서 해당 ISO를 열어 플레이합니다.
 
 ### 안드로이드 (PPSSPP 모바일) — UniPatcher
@@ -135,7 +135,7 @@ Get-FileHash "원본.iso"
 `xdelta3` CLI로 직접 적용하려면 원본 ISO와 패치 파일을 같은 폴더에 둔 뒤 아래 명령을 실행하세요.
 
 ```powershell
-xdelta3 -d -s "원본.iso" "p3p-kr-ucks45140-mod-v1.8.0.xdelta" "p3p-kr-patched.iso"
+xdelta3 -d -s "원본.iso" "p3p-kr-ucks45140-mod-v1.8.1.xdelta" "p3p-kr-patched.iso"
 ```
 
 </details>
