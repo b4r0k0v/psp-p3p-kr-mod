@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "common/game_api.h"
 
 enum {
     SHUFFLE_MAX_CARDS = 8,
@@ -15,13 +16,6 @@ enum {
     BTN_LEFT = 0x0080u,
     BTN_CIRCLE = 0x2000u,
 };
-
-extern int game_shuffle_card_idle(const void *card);
-extern void game_shuffle_orbit_move(void *ctx, int card_idx, uint32_t frames,
-                                    const void *center, const void *axis1,
-                                    const void *axis2, float start_deg,
-                                    float end_deg);
-extern void game_play_se(int a0, int a1, int a2, int a3);
 
 static inline float f32_from_int(int32_t v) {
     volatile int32_t tmp = v;

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "common/game_api.h"
 
 enum {
     SKILL_SLOTS = 8,
@@ -52,12 +53,6 @@ typedef struct {
 _Static_assert(sizeof(InheritanceState) <= 2048, "Fusion payload state exceeds its allocation");
 
 extern InheritanceState p3p_fusion_state;
-extern volatile uint32_t game_fusion_button_edges;
-extern void game_fusion_open_help(Byte *owner);
-extern void game_fusion_close_help(Byte *owner, int play_sound);
-extern void game_play_se(int a0, int a1, int a2, int se_id);
-extern int game_is_female_route(void);
-extern const char *game_skill_name(unsigned skill_id);
 extern void p3p_shrine_rect(uint32_t color, int x, int y, int width, int height);
 extern void p3p_shrine_text(uint32_t color, int x, int y, const char *text);
 extern void p3p_draw_panel(uint32_t bg, uint32_t border, int x, int y, int width, int height);

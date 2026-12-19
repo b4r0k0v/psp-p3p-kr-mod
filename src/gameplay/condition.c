@@ -1,4 +1,6 @@
 #include <stdint.h>
+#include "common/game_api.h"
+#include "common/settings.h"
 
 enum {
     CONDITION_GREAT = 2u,
@@ -6,15 +8,6 @@ enum {
     MIN_COMPANION_ID = 2,
     MAX_COMPANION_ID = 10,
 };
-
-#ifndef P3P_CONDITION_HOST_TEST
-extern volatile uint32_t p3p_always_great;
-extern int game_is_member_available(int char_id);
-extern void game_set_condition(int16_t char_id, uint16_t cond);
-extern uint16_t game_get_max_stamina(int16_t char_id);
-extern void game_set_stamina(int16_t char_id, int16_t val);
-extern void game_flag_set(int flag_id, int value);
-#endif
 
 int p3p_is_condition_target(int16_t char_id) {
     if (char_id == HERO_ID) {

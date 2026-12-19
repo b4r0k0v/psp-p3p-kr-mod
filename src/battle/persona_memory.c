@@ -1,4 +1,6 @@
 #include <stdint.h>
+#include "common/game_api.h"
+#include "common/settings.h"
 
 enum {
     P3P_MAX_PERSONA_STOCK = 12,
@@ -10,14 +12,7 @@ typedef struct {
     uint32_t persona_id;
 } PersonaMemoryState;
 
-extern volatile uint32_t p3p_persona_restore;
 extern volatile PersonaMemoryState p3p_persona_memory_state;
-
-extern int32_t game_get_persona_stock_max(void);
-extern int16_t game_get_equipped_persona_slot(void);
-extern const uint8_t *game_get_persona_record(int16_t slot);
-extern int32_t game_equip_persona(int16_t slot);
-extern void game_promote_equipped_persona(void);
 
 static uint16_t read_persona_id(const uint8_t *rec) {
     return *(const uint16_t *)(rec + 2);

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "common/game_api.h"
 
 typedef struct {
     uint16_t id;
@@ -17,10 +18,6 @@ enum {
     RESULT_ITEMS_OFFSET = 0xc84,
     RESULT_COUNT_OFFSET = 0xc90,
 };
-
-extern const uint8_t * volatile game_enemy_table_ptr;
-extern uint8_t * volatile game_battle_state_ptr;
-extern int game_flag_get(int flag);
 
 typedef struct {
     uint16_t id;

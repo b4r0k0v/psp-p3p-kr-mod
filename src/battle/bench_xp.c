@@ -1,4 +1,6 @@
 #include <stdint.h>
+#include "common/game_api.h"
+#include "common/settings.h"
 
 enum {
     XP_CAP = 65535u,
@@ -35,22 +37,7 @@ typedef struct {
 
 _Static_assert(sizeof(BenchToastState) <= 64, "Bench toast state exceeds allocation");
 
-extern volatile uint32_t p3p_xp_mode;
 extern volatile BenchToastState p3p_bench_toast_state;
-extern uint8_t * volatile game_battle_state_ptr;
-extern uint8_t * volatile game_camp_state_ptr;
-extern int game_is_member_available(int char_id);
-extern uint8_t *game_companion_record(int char_id);
-extern uint32_t game_persona_level(const uint8_t *rec);
-extern uint32_t game_persona_exp(const uint8_t *rec);
-extern uint32_t game_persona_exp_for_level(const uint8_t *rec, uint32_t lv);
-extern int32_t game_calc_base_xp(uint32_t lv, const uint8_t *battle_input);
-extern void game_persona_calc_level_up(uint8_t *rec, uint8_t *out_lvlup, int32_t delta_exp);
-extern void game_persona_add_exp(uint8_t *rec, int32_t delta_exp);
-extern int game_persona_can_level_up(const uint8_t *rec);
-extern void game_persona_apply_level_up(uint8_t *rec, const uint8_t *lvlup);
-extern int game_is_female_route(void);
-extern uint32_t game_time_us(void);
 extern const uint32_t shrine_palettes[2][5];
 extern void p3p_draw_panel(uint32_t bg, uint32_t border, int x, int y, int width, int height);
 extern void p3p_shrine_rect(uint32_t color, int x, int y, int width, int height);

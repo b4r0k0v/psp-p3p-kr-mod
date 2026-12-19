@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "common/game_api.h"
 
 enum {
     P3P_MAX_PERSONA_STOCK = 12,
@@ -11,10 +12,6 @@ typedef struct {
 } BattlePersonaSwitchState;
 
 extern volatile BattlePersonaSwitchState p3p_battle_persona_switch_state;
-
-extern int32_t game_get_persona_stock_max(void);
-extern int16_t game_get_equipped_persona_slot(void);
-extern const uint8_t *game_get_persona_record(int16_t slot);
 
 static int is_protagonist_ctx(const void *ctx) {
     if (!ctx) {

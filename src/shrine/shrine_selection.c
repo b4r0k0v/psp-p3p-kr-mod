@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "common/game_api.h"
 
 enum {
     FIRST_CARD = 0x690,
@@ -45,19 +46,10 @@ _Static_assert(sizeof(Selection) <= 528, "Shrine selection exceeds its payload a
 
 extern Selection p3p_shrine_selection_state;
 extern const ShrinePalette shrine_palettes[2];
-extern volatile uint32_t game_button_edges;
-extern int game_is_female_route(void);
-extern int game_get_flow_variable(int index);
-extern const uint8_t *game_item_record(int item);
-extern unsigned game_item_count(int item);
-extern const char *game_item_name(int item);
-extern volatile int32_t game_skill_help_handle;
-extern unsigned game_bmd_count(int handle);
 extern void p3p_shrine_text(uint32_t color, int x, int y, const char *text);
 extern void p3p_shrine_bmd_text(uint32_t color, int x, int y, int handle, int message_index);
 extern void p3p_shrine_rect(uint32_t color, int x, int y, int width, int height);
 extern void p3p_draw_key_icon(int sprite_id, int x, int y, int scale);
-extern void game_play_se(int a0, int a1, int a2, int se_id);
 extern const char shrine_list_title[], shrine_quantity[], shrine_confirm_title[],
     shrine_label_decide[], shrine_label_back[], shrine_label_page[],
     shrine_label_deposit[], shrine_label_cancel[];
