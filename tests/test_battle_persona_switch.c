@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include "common/persona.h"
 
 typedef struct {
     uint32_t valid;
@@ -168,6 +169,9 @@ int main(void) {
     /* The highest valid stock slot can supply a turn-start ID. */
     reset_env(12, 11);
     set_slot(11, 1u, 202u);
+    int32_t slot_out = -123;
+    assert(get_equipped_persona_id(&slot_out) == 202u);
+    assert(slot_out == 11);
     p3p_battle_persona_on_turn_start(&ctx);
     assert(p3p_battle_persona_switch_state.valid == 1u);
     assert(p3p_battle_persona_switch_state.turn_start_persona_id == 202u);
@@ -182,6 +186,8 @@ int main(void) {
         {-1, 0, 1u, 101u},
         {0, 0, 1u, 101u},
         {13, 0, 1u, 101u},
+        {12, -1, 1u, 101u},
+        {12, 12, 1u, 101u},
         {1, 1, 1u, 101u},
         {1, 0, 0u, 101u},
         {1, 0, 1u, 0u},
@@ -191,7 +197,12 @@ int main(void) {
         p3p_battle_persona_switch_state.turn_start_persona_id = 202u;
         g_stock_max = invalid_snapshots[i].stock_max;
         g_equipped_slot = invalid_snapshots[i].equipped_slot;
-        set_slot(g_equipped_slot, invalid_snapshots[i].record_flags, invalid_snapshots[i].persona_id);
+        if (g_equipped_slot >= 0 && (size_t)g_equipped_slot < sizeof(g_stock) / sizeof(g_stock[0])) {
+            set_slot(g_equipped_slot, invalid_snapshots[i].record_flags, invalid_snapshots[i].persona_id);
+        }
+        slot_out = -123;
+        assert(get_equipped_persona_id(&slot_out) == 0u);
+        assert(slot_out == -123);
         ctx.cmd_flags = 0x0401u;
         p3p_battle_persona_on_one_more(&ctx);
         assert(ctx.cmd_flags == 0x0401u);

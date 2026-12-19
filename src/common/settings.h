@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-#define P3P_SAVE_SLOT(index, setting) extern volatile uint32_t setting;
+#define P3P_SAVE_SLOT(slot, setting, max_val) extern volatile uint32_t setting;
 #include "common/settings_save_slots.inc"
 #undef P3P_SAVE_SLOT
 

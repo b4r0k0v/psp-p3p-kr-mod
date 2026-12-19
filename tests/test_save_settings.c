@@ -142,7 +142,8 @@ static void test_save_slot_order(uint8_t *buf) {
 
     for (uint32_t slot = 0; slot < 13u; ++slot) {
         uint32_t values[13] = {0};
-        values[slot] = 1u;
+        uint32_t max_value = slot < 2u ? 4u : 1u;
+        values[slot] = max_value;
         for (uint32_t i = 0; i < 13u; ++i) {
             *settings[i] = values[i];
         }
@@ -162,6 +163,17 @@ static void test_save_slot_order(uint8_t *buf) {
             assert(*settings[i] == (i == 11u ? 1u : values[i]));
         }
         assert(g_init_default_tactics_calls == (slot != 11u));
+
+        values[slot] = max_value + 1u;
+        *settings[slot] = values[slot];
+        p3p_save_write_settings(buf, TEST_SAVE_SIZE);
+        assert(read_le32(buf + TEST_BLOCK_OFFSET + 16u + slot * 4u) == 0u);
+
+        write_custom_block(buf, TEST_MAGIC, 1u, 13u, values, 0);
+        g_init_default_tactics_calls = 0;
+        p3p_save_read_settings(buf, TEST_SAVE_SIZE);
+        assert(*settings[slot] == (slot == 11u ? 1u : 0u));
+        assert(g_init_default_tactics_calls == 1);
     }
 }
 

@@ -14,7 +14,7 @@ static inline uint16_t read_persona_id(const uint8_t *record) {
     return *(const uint16_t *)(record + 2);
 }
 
-/* A zero ID indicates failure. The caller may use the slot when the ID is nonzero. */
+/* Returns zero on failure. Writes slot_out, if provided, only on success. */
 static inline uint16_t get_equipped_persona_id(int32_t *slot_out) {
     int32_t slot = game_get_equipped_persona_slot();
     int32_t stock_max = game_get_persona_stock_max();
@@ -28,10 +28,11 @@ static inline uint16_t get_equipped_persona_id(int32_t *slot_out) {
         return 0u;
     }
 
-    if (slot_out) {
+    uint16_t id = read_persona_id(record);
+    if (id != 0u && slot_out) {
         *slot_out = slot;
     }
-    return read_persona_id(record);
+    return id;
 }
 
 #endif /* P3P_COMMON_PERSONA_H */

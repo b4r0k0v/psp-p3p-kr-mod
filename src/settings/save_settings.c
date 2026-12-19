@@ -10,14 +10,14 @@ enum {
     P3P_FNV_INIT = 0x811C9DC5u,
     P3P_FNV_PRIME = 0x01000193u,
     P3P_SAVE_COUNT = 0
-#define P3P_SAVE_SLOT(slot, setting) + 1
+#define P3P_SAVE_SLOT(slot, setting, max_val) + 1
 #include "common/settings_save_slots.inc"
 #undef P3P_SAVE_SLOT
 };
 
 _Static_assert(P3P_SAVE_COUNT <= P3P_SAVE_MAX_COUNT, "Too many P3M1 settings");
 
-#define P3P_SAVE_SLOT(slot, setting) \
+#define P3P_SAVE_SLOT(slot, setting, max_val) \
     _Static_assert((uint32_t)(slot) < P3P_SAVE_COUNT, #setting " has an out-of-range P3M1 slot");
 #include "common/settings_save_slots.inc"
 #undef P3P_SAVE_SLOT
@@ -45,7 +45,12 @@ static uint32_t fnv1a_u32(uint32_t hash, uint32_t v) {
 }
 
 static uint32_t max_value_for_index(uint32_t index) {
-    return (index < 2u) ? 4u : 1u;
+    switch (index) {
+#define P3P_SAVE_SLOT(slot, setting, max_val) case slot: return max_val;
+#include "common/settings_save_slots.inc"
+#undef P3P_SAVE_SLOT
+    default: return 1u;
+    }
 }
 
 static uint32_t sanitize_value(uint32_t index, uint32_t val) {
@@ -54,7 +59,7 @@ static uint32_t sanitize_value(uint32_t index, uint32_t val) {
 
 static uint32_t get_setting(uint32_t index) {
     switch (index) {
-#define P3P_SAVE_SLOT(slot, setting) case slot: return setting;
+#define P3P_SAVE_SLOT(slot, setting, max_val) case slot: return setting;
 #include "common/settings_save_slots.inc"
 #undef P3P_SAVE_SLOT
     default: return 0u;
@@ -63,7 +68,7 @@ static uint32_t get_setting(uint32_t index) {
 
 static void set_setting(uint32_t index, uint32_t val) {
     switch (index) {
-#define P3P_SAVE_SLOT(slot, setting) case slot: setting = val; break;
+#define P3P_SAVE_SLOT(slot, setting, max_val) case slot: setting = val; break;
 #include "common/settings_save_slots.inc"
 #undef P3P_SAVE_SLOT
     default: break;
