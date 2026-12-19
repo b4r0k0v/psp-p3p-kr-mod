@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "../src/battle_drop.c"
+#include "../src/battle/battle_drop.c"
 
 static _Alignas(4) uint8_t g_battle[0x1000];
 static _Alignas(4) uint8_t g_records[ENEMY_RECORD_SIZE * ENEMY_COUNT];

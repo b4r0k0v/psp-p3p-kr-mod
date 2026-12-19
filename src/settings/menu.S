@@ -60,7 +60,7 @@
 
 # Keep the menu in one assembler unit so branch labels and data stay local.
 .text
-#include "mod_settings_menu/input.inc"
-#include "mod_settings_menu/draw.inc"
-#include "mod_settings_menu/rows.inc"
-#include "mod_settings_menu/data.inc"
+#include "menu/input.inc"
+#include "menu/draw.inc"
+#include "menu/rows.inc"
+#include "menu/data.inc"
