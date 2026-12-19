@@ -60,7 +60,7 @@ extern void p3p_draw_key_icon(int sprite_id, int x, int y, int scale);
 extern void game_play_se(int a0, int a1, int a2, int se_id);
 extern const char shrine_list_title[], shrine_quantity[], shrine_confirm_title[],
     shrine_label_decide[], shrine_label_back[], shrine_label_page[],
-    shrine_label_deposit[], shrine_label_cancel[], shrine_label_slash[];
+    shrine_label_deposit[], shrine_label_cancel[];
 
 static void refresh_cards(Selection *selection)
 {
@@ -97,8 +97,8 @@ static void draw_card(unsigned item, int y)
     amount[0] = quantity < 10 ? ' ' : '0' + quantity / 10;
     amount[1] = '0' + quantity % 10;
     amount[2] = 0;
-    p3p_shrine_text(0xffffffff, 93, y, game_item_name(item));
-    p3p_shrine_text(0xffffffff, 353, y, amount);
+    p3p_shrine_text(0xffffffff, 95, y, game_item_name(item));
+    p3p_shrine_text(0xffffffff, 348, y, amount);
 }
 
 static void draw_card_description(unsigned item, uint32_t color, int x, int y)
@@ -132,60 +132,74 @@ void p3p_draw_accent_row(uint32_t fill, uint32_t accent, int x, int y, int width
 void p3p_shrine_draw_selection(void)
 {
     Selection *selection = &p3p_shrine_selection_state;
-    const ShrinePalette *palette = &shrine_palettes[game_is_female_route() != 0];
+    const int female = game_is_female_route() != 0;
+    const ShrinePalette *palette = &shrine_palettes[female];
+    const uint32_t border = female ? 0xff8ab8ff : 0x5eb8f2ff;
     if (selection->confirming) {
         unsigned item = selection->cards[selection->cursor];
-        p3p_draw_panel(palette->background, palette->highlight, 77, 58, 326, 156);
-        p3p_shrine_text(palette->heading, 93, 68, shrine_confirm_title);
-        p3p_shrine_rect(palette->highlight, 87, 87, 306, 1);
-        p3p_draw_accent_row(palette->highlight, palette->heading, 87, 94, 306, 18);
-        draw_card(item, 93);
-        p3p_draw_panel(palette->desc_bg, palette->highlight, 87, 118, 306, 56);
-        draw_card_description(item, palette->controls, 95, 123);
-        p3p_draw_key_icon(KEY_ICON_CIRCLE, 93, 187, KEY_ICON_SCALE);
-        p3p_shrine_text(palette->controls, 111, 186, shrine_label_deposit);
-        p3p_shrine_text(palette->controls, 149, 186, shrine_label_slash);
-        p3p_draw_key_icon(KEY_ICON_CROSS, 161, 187, KEY_ICON_SCALE);
-        p3p_shrine_text(palette->controls, 179, 186, shrine_label_cancel);
+        p3p_draw_panel(palette->background, border, 77, 62, 326, 148);
+        p3p_shrine_rect(palette->desc_bg, 78, 63, 324, 24);
+        p3p_shrine_text(palette->heading, 91, 67, shrine_confirm_title);
+        p3p_shrine_rect(border, 78, 87, 324, 1);
+        p3p_draw_accent_row(palette->highlight, palette->heading, 87, 95, 306, 18);
+        draw_card(item, 94);
+        p3p_shrine_rect(palette->desc_bg, 87, 119, 306, 50);
+        p3p_shrine_rect(border, 87, 119, 306, 1);
+        p3p_shrine_rect(palette->heading, 87, 119, 3, 50);
+        draw_card_description(item, palette->controls, 97, 124);
+        p3p_draw_key_icon(KEY_ICON_CIRCLE, 91, 182, KEY_ICON_SCALE);
+        p3p_shrine_text(palette->controls, 109, 181, shrine_label_deposit);
+        p3p_draw_key_icon(KEY_ICON_CROSS, 166, 182, KEY_ICON_SCALE);
+        p3p_shrine_text(palette->controls, 184, 181, shrine_label_cancel);
         selection->presented = 1;
         return;
     }
 
-    p3p_draw_panel(palette->background, palette->highlight, 77, 14, 326, 244);
-    p3p_shrine_text(palette->heading, 93, 22, shrine_list_title);
-    p3p_shrine_text(palette->heading, 349, 22, shrine_quantity);
-    p3p_shrine_rect(palette->highlight, 87, 41, 306, 1);
+    p3p_draw_panel(palette->background, border, 77, 20, 326, 232);
+    p3p_shrine_rect(palette->desc_bg, 78, 21, 324, 24);
+    p3p_shrine_text(palette->heading, 91, 25, shrine_list_title);
+    p3p_shrine_text(palette->heading, 344, 25, shrine_quantity);
+    p3p_shrine_rect(border, 78, 45, 324, 1);
+    unsigned total_pages = (selection->count + PAGE_ROWS - 1) / PAGE_ROWS;
+    unsigned page = selection->cursor / PAGE_ROWS + 1;
+    int has_scroll = total_pages > 1;
+    int row_w = has_scroll ? 298 : 306;
     unsigned first_visible = selection->cursor / PAGE_ROWS * PAGE_ROWS;
     for (unsigned row = 0; row < PAGE_ROWS; ++row) {
         unsigned index = first_visible + row;
         if (index >= selection->count)
             break;
-        int y = 46 + row * 18;
+        int y = 51 + (int)row * 19;
         if (index == selection->cursor)
-            p3p_draw_accent_row(palette->highlight, palette->heading, 87, y + 1, 306, 17);
-        draw_card(selection->cards[index], y);
+            p3p_draw_accent_row(palette->highlight, palette->heading, 87, y, row_w, 17);
+        draw_card(selection->cards[index], y - 1);
     }
-    p3p_draw_panel(palette->desc_bg, palette->highlight, 87, 160, 306, 62);
-    draw_card_description(selection->cards[selection->cursor], palette->controls, 95, 165);
+    if (has_scroll) {
+        p3p_shrine_rect(palette->desc_bg, 391, 51, 3, 112);
+        int thumb_h = (112 * PAGE_ROWS) / (int)selection->count;
+        if (thumb_h < 14)
+            thumb_h = 14;
+        int thumb_y = 51 + ((112 - thumb_h) * (int)(page - 1)) / (int)(total_pages - 1);
+        p3p_shrine_rect(border, 391, thumb_y, 3, thumb_h);
+    }
+    p3p_shrine_rect(palette->desc_bg, 87, 171, 306, 48);
+    p3p_shrine_rect(border, 87, 171, 306, 1);
+    p3p_shrine_rect(palette->heading, 87, 171, 3, 48);
+    draw_card_description(selection->cards[selection->cursor], palette->controls, 97, 176);
 
-    unsigned total_pages = (selection->count + PAGE_ROWS - 1) / PAGE_ROWS;
-    unsigned page = selection->cursor / PAGE_ROWS + 1;
     char page_text[8];
     char *p = append_uint(page_text, page);
     *p++ = '/';
     p = append_uint(p, total_pages);
     *p = 0;
-    int page_w = (int)(p - page_text) * 9 - 1;
-    int footer_x = (480 - (196 + page_w)) / 2;
-    p3p_draw_key_icon(KEY_ICON_CIRCLE, footer_x, 233, KEY_ICON_SCALE);
-    p3p_shrine_text(palette->controls, footer_x + 18, 232, shrine_label_decide);
-    p3p_shrine_text(palette->controls, footer_x + 46, 232, shrine_label_slash);
-    p3p_draw_key_icon(KEY_ICON_CROSS, footer_x + 58, 233, KEY_ICON_SCALE);
-    p3p_shrine_text(palette->controls, footer_x + 76, 232, shrine_label_back);
-    p3p_shrine_text(palette->controls, footer_x + 104, 232, shrine_label_slash);
-    p3p_draw_key_icon(KEY_ICON_DPAD_LR, footer_x + 116, 232, KEY_ICON_SCALE);
-    p3p_shrine_text(palette->controls, footer_x + 137, 232, shrine_label_page);
-    p3p_shrine_text(palette->heading, footer_x + 196, 232, page_text);
+    int page_w = (int)(p - page_text) * 10;
+    p3p_draw_key_icon(KEY_ICON_CIRCLE, 87, 228, KEY_ICON_SCALE);
+    p3p_shrine_text(palette->controls, 105, 227, shrine_label_decide);
+    p3p_draw_key_icon(KEY_ICON_CROSS, 143, 228, KEY_ICON_SCALE);
+    p3p_shrine_text(palette->controls, 161, 227, shrine_label_back);
+    p3p_draw_key_icon(KEY_ICON_DPAD_LR, 199, 227, KEY_ICON_SCALE);
+    p3p_shrine_text(palette->controls, 220, 227, shrine_label_page);
+    p3p_shrine_text(palette->heading, 393 - page_w, 227, page_text);
     selection->presented = 1;
 }
 

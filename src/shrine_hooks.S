@@ -207,8 +207,8 @@ shrine_label_slash:
 .global shrine_palettes
 shrine_palettes:
     # Background, selected row, heading, controls, description box (RRGGBBAA).
-    .word 0x17233ef8, 0x42577fff, 0xfdd37dff, 0xd7def1ff, 0x0d1528f0 # Male route
-    .word 0x39192ef8, 0x814364ff, 0xffde66ff, 0xfddae9ff, 0x240e1df0 # Female route
+    .word 0x112742ff, 0x2c6099ff, 0xffc449ff, 0xe4f3ffff, 0x09192cff # Male route
+    .word 0x42152eff, 0x873460ff, 0xffde00ff, 0xfde8f2ff, 0x290b1cff # Female route
 
 .global p3p_shrine_selection_state
 p3p_shrine_selection_state:
