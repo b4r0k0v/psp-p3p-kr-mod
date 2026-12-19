@@ -62,6 +62,7 @@ GAMEPLAY_SYMBOLS := \
 	--defsym game_skill_help_handle=0x3bb70c \
 	--defsym game_bmd_count=0x1808f4 \
 	--defsym game_draw_bmd_text=0x1811b0 \
+	--defsym game_skill_name=0x2336b0 \
 	--defsym game_is_female_route=0x9718 \
 	--defsym game_button_edges=0x693948 \
 	--defsym game_time_us=0x37c7e0 \

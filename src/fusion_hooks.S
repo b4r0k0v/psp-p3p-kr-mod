@@ -48,9 +48,18 @@ p3p_fusion_help_guide_hook:
     nop
     beqz $v0, .Lstock_help_guide
     nop
-    lw $ra, 28($sp)
-    j game_fusion_after_help_guide
+    # Skip the native right-side Circle/Cross guide while our unified bar is shown.
     addiu $sp, $sp, 32
+    lw $ra, 16($sp)
+    lw $s3, 12($sp)
+    lw $s2, 8($sp)
+    lw $s1, 4($sp)
+    lw $s0, 0($sp)
+    lwc1 $f22, 40($sp)
+    lwc1 $f21, 36($sp)
+    lwc1 $f20, 32($sp)
+    jr $ra
+    addiu $sp, $sp, 48
 
 .Lstock_help_guide:
     lw $ra, 28($sp)
@@ -82,6 +91,18 @@ fusion_inherit:
 fusion_prev:
     # 이전
     .byte 0x8f, 0x8f, 0x8f, 0xbf, 0
+.global fusion_candidate
+fusion_candidate:
+    # 후보
+    .byte 0x94, 0xf7, 0x8a, 0xc7, 0
+.global fusion_stats
+fusion_stats:
+    # 스탯
+    .byte 0x8c, 0xe3, 0x92, 0xe1, 0
+.global fusion_list
+fusion_list:
+    # 목록
+    .byte 0x89, 0xc4, 0x88, 0xc4, 0
 
 .balign 4
 .global p3p_fusion_state
