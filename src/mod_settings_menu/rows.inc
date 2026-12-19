@@ -8,17 +8,41 @@
     lui $t0, %hi(menu_row)
     lw $t0, %lo(menu_row)($t0)
     xor $t0, $t0, $a0
-    lw $a0, PALETTE_IDLE_ROW($s5)
-    lw $t1, PALETTE_SELECTED_ROW($s5)
-    movz $a0, $t1, $t0
     lw $t1, PALETTE_ROW($s5)
     lw $t2, PALETTE_SELECTED_TEXT($s5)
     movz $t1, $t2, $t0
     sw $t1, 16($sp)
+    bnez $t0, .Ldraw_unselected_row
+    nop
+    # Selected row: full dark background + 3px gold/yellow left accent bar.
+    lw $a0, PALETTE_SELECTED_ROW($s5)
     addiu $a2, $a1, -1
     li $a1, ROW_X
     jal .Ldraw_rect
     li $a3, ROW_WIDTH
+    lw $a0, PALETTE_VALUE($s5)
+    lw $a2, 24($sp)
+    addiu $a2, $a2, -1
+    li $a1, ROW_X
+    jal .Ldraw_rect
+    li $a3, 3
+    b .Lrow_bg_done
+    nop
+.Ldraw_unselected_row:
+    # Unselected row: native P3P L-bracket (5px left bar + 2px bottom underline).
+    lw $a0, PALETTE_MUTED_VALUE($s5)
+    addiu $a2, $a1, -1
+    li $a1, ROW_X
+    jal .Ldraw_rect
+    li $a3, 5
+    lw $a0, PALETTE_MUTED_VALUE($s5)
+    lw $a2, 24($sp)
+    addiu $a2, $a2, 19
+    li $a1, ROW_X + 5
+    li $a3, VALUE_X - ROW_X - 5
+    jal .Ldraw_rect_h
+    li $t0, 2
+.Lrow_bg_done:
 
     lw $t0, 20($sp)
     beqz $t0, .Lload_difficulty
@@ -55,20 +79,26 @@
     sltiu $t2, $t0, FIRST_TOGGLE_ROW
     beqz $t2, .Ldraw_toggle
     nop
+    # Show highlighted < > arrows only on the currently selected row.
+    lui $t2, %hi(menu_row)
+    lw $t2, %lo(menu_row)($t2)
+    bne $t2, $t0, .Ldraw_mode_value
+    nop
     lui $a3, %hi(mode_left_arrow)
     addiu $a3, $a3, %lo(mode_left_arrow)
-    lw $a0, PALETTE_MUTED_VALUE($s5)
+    lw $a0, PALETTE_VALUE($s5)
     lw $t3, 24($sp)
     jal .Ldraw_text
-    li $t2, VALUE_X + 3
+    li $t2, VALUE_X + 5
 
     lui $a3, %hi(mode_right_arrow)
     addiu $a3, $a3, %lo(mode_right_arrow)
-    lw $a0, PALETTE_MUTED_VALUE($s5)
+    lw $a0, PALETTE_VALUE($s5)
     lw $t3, 24($sp)
     jal .Ldraw_text
-    li $t2, VALUE_X + VALUE_WIDTH - 9
+    li $t2, VALUE_X + VALUE_WIDTH - 11
 
+.Ldraw_mode_value:
     lw $t0, 20($sp)
     lw $t1, 8($sp)
     bnez $t0, .Ldraw_multiplier
@@ -108,19 +138,21 @@
     addiu $t2, $t2, VALUE_X
 
 .Ldraw_toggle:
-    # Off is the right half. On is the left half.
+    # Off is the right half. On is the left half (2px inset pill).
     sltiu $t1, $t1, 1
     sw $t1, 8($sp)
-    li $t2, VALUE_WIDTH / 2
-    movz $t2, $zero, $t1
+    li $t2, VALUE_WIDTH / 2 + 1
+    li $t3, 2
+    movz $t2, $t3, $t1
     addiu $a1, $t2, VALUE_X
     lw $a2, 24($sp)
-    addiu $a2, $a2, -1
+    addiu $a2, $a2, 1
     lw $a0, PALETTE_VALUE($s5)
     lw $t0, PALETTE_MUTED_VALUE($s5)
     movn $a0, $t0, $t1
-    jal .Ldraw_rect
-    li $a3, VALUE_WIDTH / 2
+    li $a3, VALUE_WIDTH / 2 - 3
+    jal .Ldraw_rect_h
+    li $t0, 18
 
     lui $a3, %hi(toggle_labels)
     addiu $a3, $a3, %lo(toggle_labels)

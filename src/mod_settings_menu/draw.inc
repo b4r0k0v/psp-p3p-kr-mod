@@ -83,11 +83,19 @@ p3p_config_draw_hook:
 .Ldraw_contents:
     beqz $s3, .Ldraw_return
     nop
+    # Title accent bar inside the top medium-blue band (y=20..39).
+    lw $a0, PALETTE_VALUE($s5)
+    li $a1, ROW_X
+    li $a2, 24
+    li $a3, 4
+    jal .Ldraw_rect_h
+    li $t0, 12
+
     lui $a3, %hi(menu_title)
     addiu $a3, $a3, %lo(menu_title)
-    lw $a0, PALETTE_TITLE($s5)
+    lw $a0, PALETTE_SELECTED_TEXT($s5)
     li $t2, LABEL_X
-    li $t3, 46
+    li $t3, 22
     jal .Ldraw_text
     nop
 
@@ -115,17 +123,17 @@ p3p_config_draw_hook:
     sb $t0, 2($t2)
     sb $zero, 3($t2)
     move $a3, $sp
-    lw $a0, PALETTE_TITLE($s5)
+    lw $a0, PALETTE_SELECTED_TEXT($s5)
     li $t2, VALUE_X + VALUE_WIDTH - 36
     li $t0, VALUE_X + VALUE_WIDTH - 42
     movz $t2, $t0, $t1
     jal .Ldraw_text
-    li $t3, 46
+    li $t3, 22
 
     lui $s0, %hi(menu_scroll)
     lw $s0, %lo(menu_scroll)($s0)
     addiu $s1, $s0, VISIBLE_ROWS
-    li $s2, 74
+    li $s2, 58
 .Ldraw_row_loop:
     lui $a3, %hi(difficulty_label)
     addiu $a3, $a3, %lo(difficulty_label)
@@ -182,21 +190,21 @@ p3p_config_draw_hook:
     move $a1, $s2
     addiu $s0, $s0, 1
     bne $s0, $s1, .Ldraw_row_loop
-    addiu $s2, $s2, 25
+    addiu $s2, $s2, 27
 
     # Scroll track and thumb on the right edge of the 5-row list.
     lw $a0, PALETTE_MUTED_VALUE($s5)
     li $a1, SCROLLBAR_X
-    li $a2, 73
+    li $a2, 57
     li $a3, 4
     jal .Ldraw_rect_h
-    li $t0, 122
+    li $t0, 130
 
     lui $t1, %hi(menu_scroll)
     lw $t1, %lo(menu_scroll)($t1)
-    li $t2, 9
+    li $t2, 10
     mul $t1, $t1, $t2
-    addiu $a2, $t1, 73
+    addiu $a2, $t1, 57
     lw $a0, PALETTE_SELECTED_ROW($s5)
     li $a1, SCROLLBAR_X
     li $a3, 4
@@ -206,17 +214,17 @@ p3p_config_draw_hook:
     # Full-width description panel aligned with the menu rows and a 3px left accent bar.
     lw $a0, PALETTE_SELECTED_ROW($s5)
     li $a1, ROW_X
-    li $a2, 217
+    li $a2, 208
     li $a3, 3
     jal .Ldraw_rect_h
-    li $t0, 22
+    li $t0, 24
 
     lw $a0, PALETTE_MUTED_VALUE($s5)
     li $a1, ROW_X + 3
-    li $a2, 217
+    li $a2, 208
     li $a3, ROW_WIDTH - 3
     jal .Ldraw_rect_h
-    li $t0, 22
+    li $t0, 24
 
     lui $t0, %hi(menu_row)
     lw $t0, %lo(menu_row)($t0)
@@ -273,7 +281,7 @@ p3p_config_draw_hook:
     lw $a0, PALETTE_DESCRIPTION($s5)
     li $t2, LABEL_X
     jal .Ldraw_text
-    li $t3, 218
+    li $t3, 210
 
     # Draw the practical bottom-right control guide: [←→]/[○] 변경  [×] 뒤로
     li $t0, 255
@@ -380,18 +388,24 @@ p3p_config_draw_hook:
     addu $s5, $s5, $t1
     li $s3, 255
     move $s4, $zero
-    lw $a0, PALETTE_SELECTED_ROW($s5)
+    lw $a0, PALETTE_VALUE($s5)
     li $a1, ROW_X
-    li $a2, 246
+    li $a2, 253
+    li $a3, 3
+    jal .Ldraw_rect_h
+    li $t0, 18
+    lw $a0, PALETTE_SELECTED_ROW($s5)
+    li $a1, ROW_X + 3
+    li $a2, 253
     li $a3, 132
     jal .Ldraw_rect_h
     li $t0, 18
     lui $a3, %hi(config_entry_hint)
     addiu $a3, $a3, %lo(config_entry_hint)
     lw $a0, PALETTE_SELECTED_TEXT($s5)
-    li $t2, ROW_X + 8
+    li $t2, LABEL_X
     jal .Ldraw_text
-    li $t3, 245
+    li $t3, 252
     lw $s5, 4($sp)
     lw $s4, 8($sp)
     lw $s3, 12($sp)
