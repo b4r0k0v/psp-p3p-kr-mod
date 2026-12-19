@@ -290,7 +290,7 @@ p3p_config_draw_hook:
     li $a0, KEY_ICON_DPAD_LR
     li $a1, 304
     li $a2, 250
-    jal p3p_draw_key_icon
+    jal p3p_ui_draw_key_icon
     li $a3, KEY_ICON_SCALE
     lui $a3, %hi(footer_slash)
     addiu $a3, $a3, %lo(footer_slash)
@@ -300,7 +300,7 @@ p3p_config_draw_hook:
     li $a0, KEY_ICON_CIRCLE
     li $a1, 338
     li $a2, 251
-    jal p3p_draw_key_icon
+    jal p3p_ui_draw_key_icon
     li $a3, KEY_ICON_SCALE
     lui $a3, %hi(footer_change)
     addiu $a3, $a3, %lo(footer_change)
@@ -310,7 +310,7 @@ p3p_config_draw_hook:
     li $a0, KEY_ICON_CROSS
     li $a1, 404
     li $a2, 251
-    jal p3p_draw_key_icon
+    jal p3p_ui_draw_key_icon
     li $a3, KEY_ICON_SCALE
     lui $a3, %hi(footer_back)
     addiu $a3, $a3, %lo(footer_back)

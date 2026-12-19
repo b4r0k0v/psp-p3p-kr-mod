@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include "common/game_api.h"
 #include "common/settings.h"
+#include "ui/draw.h"
 
 enum {
     XP_CAP = 65535u,
@@ -38,10 +39,6 @@ typedef struct {
 _Static_assert(sizeof(BenchToastState) <= 64, "Bench toast state exceeds allocation");
 
 extern volatile BenchToastState p3p_bench_toast_state;
-extern const uint32_t shrine_palettes[2][5];
-extern void p3p_draw_panel(uint32_t bg, uint32_t border, int x, int y, int width, int height);
-extern void p3p_shrine_rect(uint32_t color, int x, int y, int width, int height);
-extern void p3p_shrine_text(uint32_t color, int x, int y, const char *text);
 extern const char bench_toast_title[];
 extern const char *p3p_bench_member_name(uint32_t cid);
 
@@ -235,12 +232,12 @@ void p3p_draw_bench_toast(void)
         slide_x = -SLIDE_PX + (int)((elapsed * (uint32_t)SLIDE_PX) / FADE_IN_US);
 
     const int female = game_is_female_route() != 0;
-    const uint32_t *pal = shrine_palettes[female];
-    uint32_t bg_alpha = ((pal[0] & 0xffu) * alpha) / 255u;
-    uint32_t bg = (pal[0] & 0xffffff00u) | bg_alpha;
-    uint32_t header_bg = (pal[4] & 0xffffff00u) | bg_alpha;
-    uint32_t border = (female ? 0xff8ab800u : 0x5eb8f200u) | alpha;
-    uint32_t accent_color = (pal[2] & 0xffffff00u) | alpha;
+    const P3pUiPalette *pal = &p3p_ui_palettes[female];
+    uint32_t bg_alpha = ((pal->background & 0xffu) * alpha) / 255u;
+    uint32_t bg = (pal->background & 0xffffff00u) | bg_alpha;
+    uint32_t header_bg = (pal->desc_bg & 0xffffff00u) | bg_alpha;
+    uint32_t border = (pal->border & 0xffffff00u) | alpha;
+    uint32_t accent_color = (pal->heading & 0xffffff00u) | alpha;
     uint32_t text_color = 0xffffff00u | alpha;
 
     int box_w = 172;
@@ -248,11 +245,11 @@ void p3p_draw_bench_toast(void)
     int box_x = 12 + slide_x;
     int box_y = 10;
 
-    p3p_draw_panel(bg, border, box_x, box_y, box_w, box_h);
-    p3p_shrine_rect(header_bg, box_x + 1, box_y + 1, box_w - 2, 19);
-    p3p_shrine_rect(accent_color, box_x, box_y, 3, box_h);
-    p3p_shrine_text(accent_color, box_x + 10, box_y + 2, bench_toast_title);
-    p3p_shrine_rect(border, box_x + 3, box_y + 20, box_w - 4, 1);
+    p3p_ui_draw_panel(bg, border, box_x, box_y, box_w, box_h);
+    p3p_ui_draw_rect(header_bg, box_x + 1, box_y + 1, box_w - 2, 19);
+    p3p_ui_draw_rect(accent_color, box_x, box_y, 3, box_h);
+    p3p_ui_draw_text(accent_color, box_x + 10, box_y + 2, bench_toast_title);
+    p3p_ui_draw_rect(border, box_x + 3, box_y + 20, box_w - 4, 1);
 
     for (uint32_t i = 0; i < count; ++i) {
         uint8_t cid = p3p_bench_toast_state.entries[i].cid;
@@ -260,7 +257,7 @@ void p3p_draw_bench_toast(void)
         uint8_t new_lv = p3p_bench_toast_state.entries[i].new_lv;
         int y = box_y + 22 + (int)i * 16;
 
-        p3p_shrine_text(text_color, box_x + 10, y, p3p_bench_member_name(cid));
+        p3p_ui_draw_text(text_color, box_x + 10, y, p3p_bench_member_name(cid));
 
         char buf[16];
         int pos = 0;
@@ -275,6 +272,6 @@ void p3p_draw_bench_toast(void)
         pos = append_uint(buf, pos, new_lv);
         buf[pos] = 0;
 
-        p3p_shrine_text(accent_color, box_x + 84, y, buf);
+        p3p_ui_draw_text(accent_color, box_x + 84, y, buf);
     }
 }

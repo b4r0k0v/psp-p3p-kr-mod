@@ -1,4 +1,6 @@
 MOD_SRCS := \
+	ui/draw_hooks.S \
+	ui/draw.c \
 	gameplay/gameplay_hooks.S \
 	settings/menu.S \
 	fusion/fusion_hooks.S \
