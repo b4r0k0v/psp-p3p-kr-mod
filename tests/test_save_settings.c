@@ -122,6 +122,49 @@ static void write_custom_block(uint8_t *buf, uint32_t magic, uint32_t version,
     write_le32(blk + 12u, h);
 }
 
+static void test_save_slot_order(uint8_t *buf) {
+    /* Keep this v1 fixture independent of the production slot list. */
+    static volatile uint32_t *const settings[13] = {
+        [0] = &p3p_xp_mode,
+        [1] = &p3p_money_mode,
+        [2] = &p3p_bench_xp,
+        [3] = &p3p_battle_drop_100,
+        [4] = &p3p_always_great,
+        [5] = &p3p_ignore_inherit_type,
+        [6] = &p3p_shrine_wait_one_day,
+        [7] = &p3p_community_affinity_zero,
+        [8] = &p3p_persona_restore,
+        [9] = &p3p_instant_analyze,
+        [10] = &p3p_shuffle_manual,
+        [11] = &p3p_tactics_initialized,
+        [12] = &p3p_golden_shadow_stealth,
+    };
+
+    for (uint32_t slot = 0; slot < 13u; ++slot) {
+        uint32_t values[13] = {0};
+        values[slot] = 1u;
+        for (uint32_t i = 0; i < 13u; ++i) {
+            *settings[i] = values[i];
+        }
+        p3p_save_write_settings(buf, TEST_SAVE_SIZE);
+        for (uint32_t i = 0; i < 13u; ++i) {
+            assert(read_le32(buf + TEST_BLOCK_OFFSET + 16u + i * 4u) == values[i]);
+        }
+
+        write_custom_block(buf, TEST_MAGIC, 1u, 13u, values, 0);
+        for (uint32_t i = 0; i < 13u; ++i) {
+            *settings[i] = values[i] ^ 1u;
+        }
+        g_init_default_tactics_calls = 0;
+        p3p_save_read_settings(buf, TEST_SAVE_SIZE);
+        for (uint32_t i = 0; i < 13u; ++i) {
+            /* The default tactics hook also sets slot 11 when absent from the save. */
+            assert(*settings[i] == (i == 11u ? 1u : values[i]));
+        }
+        assert(g_init_default_tactics_calls == (slot != 11u));
+    }
+}
+
 int main(void) {
     static uint8_t buf[TEST_SAVE_SIZE];
 
@@ -320,6 +363,8 @@ int main(void) {
     assert_all(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
     assert(p3p_tactics_initialized == 0u);
     assert(g_persona_memory_reset_calls == 1);
+
+    test_save_slot_order(buf);
 
     puts("All host save_settings tests passed.");
     return 0;

@@ -6,11 +6,21 @@ enum {
     P3P_SAVE_BLOCK_SIZE = 256u,
     P3P_SAVE_MAGIC = 0x314D3350u,
     P3P_SAVE_VERSION = 1u,
-    P3P_SAVE_COUNT = 13u,
     P3P_SAVE_MAX_COUNT = 60u,
     P3P_FNV_INIT = 0x811C9DC5u,
     P3P_FNV_PRIME = 0x01000193u,
+    P3P_SAVE_COUNT = 0
+#define P3P_SAVE_SLOT(slot, setting) + 1
+#include "common/settings_save_slots.inc"
+#undef P3P_SAVE_SLOT
 };
+
+_Static_assert(P3P_SAVE_COUNT <= P3P_SAVE_MAX_COUNT, "Too many P3M1 settings");
+
+#define P3P_SAVE_SLOT(slot, setting) \
+    _Static_assert((uint32_t)(slot) < P3P_SAVE_COUNT, #setting " has an out-of-range P3M1 slot");
+#include "common/settings_save_slots.inc"
+#undef P3P_SAVE_SLOT
 
 static uint32_t read_u32_le(const uint8_t *p) {
     return (uint32_t)p[0] |
@@ -44,38 +54,18 @@ static uint32_t sanitize_value(uint32_t index, uint32_t val) {
 
 static uint32_t get_setting(uint32_t index) {
     switch (index) {
-    case 0u: return p3p_xp_mode;
-    case 1u: return p3p_money_mode;
-    case 2u: return p3p_bench_xp;
-    case 3u: return p3p_battle_drop_100;
-    case 4u: return p3p_always_great;
-    case 5u: return p3p_ignore_inherit_type;
-    case 6u: return p3p_shrine_wait_one_day;
-    case 7u: return p3p_community_affinity_zero;
-    case 8u: return p3p_persona_restore;
-    case 9u: return p3p_instant_analyze;
-    case 10u: return p3p_shuffle_manual;
-    case 11u: return p3p_tactics_initialized;
-    case 12u: return p3p_golden_shadow_stealth;
+#define P3P_SAVE_SLOT(slot, setting) case slot: return setting;
+#include "common/settings_save_slots.inc"
+#undef P3P_SAVE_SLOT
     default: return 0u;
     }
 }
 
 static void set_setting(uint32_t index, uint32_t val) {
     switch (index) {
-    case 0u: p3p_xp_mode = val; break;
-    case 1u: p3p_money_mode = val; break;
-    case 2u: p3p_bench_xp = val; break;
-    case 3u: p3p_battle_drop_100 = val; break;
-    case 4u: p3p_always_great = val; break;
-    case 5u: p3p_ignore_inherit_type = val; break;
-    case 6u: p3p_shrine_wait_one_day = val; break;
-    case 7u: p3p_community_affinity_zero = val; break;
-    case 8u: p3p_persona_restore = val; break;
-    case 9u: p3p_instant_analyze = val; break;
-    case 10u: p3p_shuffle_manual = val; break;
-    case 11u: p3p_tactics_initialized = val; break;
-    case 12u: p3p_golden_shadow_stealth = val; break;
+#define P3P_SAVE_SLOT(slot, setting) case slot: setting = val; break;
+#include "common/settings_save_slots.inc"
+#undef P3P_SAVE_SLOT
     default: break;
     }
 }
