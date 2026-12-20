@@ -47,4 +47,7 @@ HOOKS = (
     (0x57608, (0x12E00042, 0x0040A021), 'p3p_fusion_pool_hook'),
     (0x4D0AC, (0x27BDFFC0, 0xAFB10034), 'p3p_fusion_input_hook'),
     (0x542A0, (0x02402021, 0x24050010), 'p3p_fusion_help_guide_hook'),
+    # Community list and instant warp
+    (0x1910C4, (0x8E44001C, 0x1080003A), 'p3p_commu_field_hook'),
+    (0x190B9C, (0x27BDFFF0, 0xAFB00000), 'p3p_commu_destroy_hook'),
 )

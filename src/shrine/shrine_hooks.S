@@ -63,6 +63,13 @@ p3p_shrine_draw_hook:
     lw $a0, 4($sp)
     addiu $sp, $sp, 16
 .Lframe_done:
+    addiu $sp, $sp, -16
+    sw $v0, 0($sp)
+    jal p3p_commu_draw
+    sw $a0, 4($sp)
+    lw $v0, 0($sp)
+    lw $a0, 4($sp)
+    addiu $sp, $sp, 16
     j game_frame_finish_continue
     nop
 

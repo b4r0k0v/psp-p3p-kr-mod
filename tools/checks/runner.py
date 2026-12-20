@@ -22,6 +22,7 @@ TEST_SITES = {
         'p3p_shuffle_flip_hook', 'p3p_shuffle_orbit_start_hook', 'p3p_shuffle_input_hook',
         'p3p_shuffle_layout_hook', 'p3p_golden_shadow_stealth_hook',
         'p3p_default_tactics_hook', 'p3p_shadow_flee_se_hook',
+        'p3p_commu_field_hook', 'p3p_commu_destroy_hook',
     )
 }
 

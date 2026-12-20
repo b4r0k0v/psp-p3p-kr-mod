@@ -61,4 +61,36 @@ extern void game_shuffle_orbit_move(void *ctx, int card_idx, uint32_t frames,
                                     const void *axis2, float start_deg,
                                     float end_deg);
 
+/* Field / calendar / community */
+extern uint8_t * volatile game_scene_mgr_ptr;
+extern const void *game_npc_cmm_table[31 * 2];
+extern int game_get_current_map(uint32_t *major, uint32_t *minor);
+extern int game_has_pending_bind(void);
+extern int game_field_has_shortcut(const void *fld_sub);
+extern void game_scheduler_mark_field_change(void);
+extern void game_request_field_change(uint32_t major, uint32_t minor,
+                                      uint32_t entry, uint32_t arg3);
+extern int game_get_day_index(void);
+extern int game_get_dow(int day_index);
+extern void game_day_to_month_day(int day_index, uint32_t *out_month, uint32_t *out_day);
+extern int game_is_date_range(int day_index, int start_month, int start_day,
+                              int end_month, int end_day);
+extern uint8_t game_get_time_of_day(void);
+extern int game_check_npc_day_mask(uint32_t day_mask);
+extern int game_get_social_stat(int16_t stat_id);
+extern int32_t game_get_money(void);
+extern int game_cmm_is_open(uint16_t cid);
+extern uint16_t game_cmm_rank(uint16_t cid);
+extern int game_cmm_can_rank_up(uint16_t cid);
+extern int game_cmm_is_reversed(uint16_t cid);
+extern int game_cmm_is_broken(uint16_t cid);
+extern int game_cmm_club_id(int club_kind);
+extern int game_cmm_resolve_id(int16_t cid);
+extern const void *game_cmm_find_event(uint16_t type, int16_t cid);
+extern const uint16_t *game_cmm_format(uint16_t cid);
+extern const char *game_cmm_name(uint16_t cid);
+extern void game_fade_start(int type, int frames);
+extern void game_fade_in_start(int type, int frames);
+extern int game_fade_is_done(void);
+
 #endif /* P3P_COMMON_GAME_API_H */

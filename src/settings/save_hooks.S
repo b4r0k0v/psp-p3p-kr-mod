@@ -56,6 +56,9 @@ p3p_save_load_hook:
     jal p3p_save_read_settings
     nop
 
+    jal p3p_commu_reset
+    nop
+
     lw $ra, 12($sp)
     jr $ra
     addiu $sp, $sp, 16
@@ -74,6 +77,9 @@ p3p_new_game_hook:
     nop
 
     jal p3p_init_default_tactics
+    nop
+
+    jal p3p_commu_reset
     nop
 
     lw $ra, 12($sp)

@@ -21,6 +21,7 @@
 | 황금 섀도 필드 인식 차단 | [golden_shadow](checks/golden_shadow.py) |
 | 전투 동료 작전 기본값 | [tactics](checks/tactics.py) |
 | 약한 섀도 도주 효과음 교체 | [shadow_flee_se](checks/shadow_flee_se.py) |
+| 커뮤 목록과 즉시 이동 | [commu](checks/commu.py) |
 
 ```bash
 python3 tools/check_hooks.py --list

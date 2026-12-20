@@ -25,6 +25,8 @@ MOD_SRCS := \
 	battle/default_tactics_hooks.S \
 	gameplay/shadow_flee_se_hooks.S \
 	settings/save_hooks.S \
-	settings/save_settings.c
+	settings/save_settings.c \
+	commu/commu_warp_hooks.S \
+	commu/commu_warp.c
 
 OBJECTS := $(patsubst %,$(BUILD)/%.o,$(basename $(MOD_SRCS)))

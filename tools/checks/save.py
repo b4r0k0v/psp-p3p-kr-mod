@@ -43,8 +43,10 @@ def check_save_extension(runner):
     load_start = HOOK_SITES['p3p_save_load_hook']
     orig_load_cont = symbols['game_load_save_continue']
     read_fn = symbols['p3p_save_read_settings']
+    commu_reset_fn = symbols['p3p_commu_reset']
     load_ret_off = 0x25ffdc
     read_calls = []
+    commu_resets = []
 
     def orig_load_stub(regs, mem):
         assert regs[29] == stack - 16 - 48
@@ -57,12 +59,17 @@ def check_save_extension(runner):
         read_calls.append((regs[4], regs[5]))
         return regs[31]
 
+    def commu_reset_stub(regs, _mem):
+        commu_resets.append(True)
+        return regs[31]
+
     stop, regs = runner.run(
         load_start, {load_ret_off},
         {4: 0x1234, 5: buf_ptr + 4, 6: total_size - 4, 19: 0xdeadbeef, 29: stack, 31: load_ret_off + runner.base},
-        {}, {orig_load_cont: orig_load_stub, read_fn: read_stub},
+        {}, {orig_load_cont: orig_load_stub, read_fn: read_stub, commu_reset_fn: commu_reset_stub},
     )
     assert stop == load_ret_off and regs[29] == stack and read_calls == [(buf_ptr, total_size)]
+    assert commu_resets == [True]
 
     # 3. p3p_new_game_hook: resets settings, sets default tactics, and resumes at 0x18e9c.
     ng_start = HOOK_SITES['p3p_new_game_hook']
@@ -83,8 +90,8 @@ def check_save_extension(runner):
     stop, regs = runner.run(
         ng_start, {0x18e9c},
         {29: stack, 31: ng_ret_off + runner.base},
-        {}, {reset_fn: reset_stub, init_tactics_fn: tactics_stub},
+        {}, {reset_fn: reset_stub, init_tactics_fn: tactics_stub, commu_reset_fn: commu_reset_stub},
     )
     assert stop == 0x18e9c and regs[29] == stack - 16 and regs[4] == 12
     assert regs[31] == ng_ret_off + runner.base
-    assert reset_calls == [True] and tactics_calls == [True]
+    assert reset_calls == [True] and tactics_calls == [True] and commu_resets == [True, True]
