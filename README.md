@@ -6,7 +6,7 @@
 
 ![Platform](https://img.shields.io/badge/Platform-PSP%20%2F%20PPSSPP-1E3A8A?style=flat-square)
 ![Target](https://img.shields.io/badge/Target-UCKS45140%20v1.00-2563EB?style=flat-square)
-![Version](https://img.shields.io/badge/Version-v1.8.1-0EA5E9?style=flat-square)
+![Version](https://img.shields.io/badge/Version-v1.9.0-0EA5E9?style=flat-square)
 ![Patch](https://img.shields.io/badge/Patch-xdelta3-0284C7?style=flat-square)
 
 [한눈에 보기](#한눈에-보기) · [모드 설정](#모드-설정) · [상시 개선 기능](#상시-개선-기능) · [패치 적용](#패치-적용) · [안내](#안내)
@@ -18,14 +18,14 @@
 ## 한눈에 보기
 
 **페르소나 3 포터블 PSP 한국어판(`UCKS45140 v1.00`)** 전용 편의성 모드입니다.  
-게임 내 메뉴에서 자유롭게 켜고 끌 수 있는 **13종의 모드 설정**과, 별도 조작 없이 바로 체감할 수 있는 **5종의 상시 개선 기능**을 담았습니다.
+게임 내 메뉴에서 자유롭게 켜고 끌 수 있는 **13종의 모드 설정**과, 별도 조작 없이 바로 체감할 수 있는 **6종의 상시 개선 기능**을 담았습니다.
 
 | 영역 | 주요 기능 |
 | :---: | :--- |
 | **난이도 · 보상** | 5단계 난이도 즉시 변경, 전투 경험치 · 셔플 타임 코인 배율 조절 |
 | **전투 · 육성** | 벤치 동료 경험치, 아이템 드롭률 100%, 컨디션 최고조 유지, 전투 후 페르소나 복귀, 애널라이즈 즉시 완료, 셔플 타임 수동 선택, 황금 섀도 인식 차단 |
 | **페르소나 · 일상** | 합체 스킬 수동 계승, 스킬 계승 타입 무효화, 신사 스킬 카드 선택 및 1일 복제, 커뮤 랭크업 필요 호감도 0 |
-| **상시 개선** | 행동 전 페르소나 재변경 허용, 동료 기본 작전 `직접 지시한다`, 약한 섀도 도주 효과음 완화 |
+| **상시 개선** | 일상 커뮤 목록·즉시 이동, 행동 전 페르소나 재변경 허용, 동료 기본 작전 `직접 지시한다`, 약한 섀도 도주 효과음 완화 |
 
 ---
 
@@ -99,11 +99,16 @@
 - 타르타로스에서 약한 섀도가 도망칠 때 나는 효과음의 날카로운 고주파를 낮추고 피치를 0.68배로 내려 귀에 덜 거슬리도록 교체했습니다.
 - 다른 효과음, 배경음악, 보이스는 모두 원본 그대로입니다.
 
+### 6. 일상 커뮤 목록 및 즉시 이동
+- 일상 필드(낮·방과후·밤)에서 **`SELECT`** 를 누르면 현재 시간대에 진행하거나 개방할 수 있는 커뮤 목록(`커뮤 이름 (현재 랭크)`, 미개방은 `(0)`)이 아르카나 순으로 열립니다. *(남주·여주 경로 모두 지원, 한 화면에 6줄·스크롤 지원)*
+- **`↑` `↓`** 로 대상을 고르고 **`○`** 를 누르면 원본과 같은 화면 전환 페이드로 해당 맵의 공식 도착 지점으로 바로 이동합니다. 이동 후 직접 대상에게 말을 걸거나 출입구에 들어가 진행할 수 있으며, **`×`** 로 목록을 닫습니다.
+- 원본의 날짜·시간대·요일·능력치·선행 이벤트·호감도·맵 봉쇄 규칙을 그대로 따르며, `커뮤 랭크업 필요 호감도 0` 설정이 켜져 있으면 해당 판정도 즉시 반영됩니다. *(최대 랭크 10 커뮤, 교토·3월·자동 진행 커뮤 제외)*
+
 ---
 
 ## 패치 적용
 
-배포용 패치 파일: **[p3p-kr-ucks45140-mod-v1.8.1.xdelta](patches/p3p-kr-ucks45140-mod-v1.8.1.xdelta)**  
+배포용 패치 파일: **[p3p-kr-ucks45140-mod-v1.9.0.xdelta](patches/p3p-kr-ucks45140-mod-v1.9.0.xdelta)**  
 대상 파일: **한국어판 원본 ISO (`UCKS45140 v1.00`)**
 
 ### PC (Windows / macOS / Linux) — Delta Patcher (추천)
@@ -112,7 +117,7 @@
 
 1. 위 패치 파일(`.xdelta`)과 **[Delta Patcher](https://github.com/marco-calautti/DeltaPatcher/releases)** 를 내려받습니다.
 2. 원본 ISO를 복사해 새 파일(예: `p3p-kr-patched.iso`)을 만듭니다. *(Delta Patcher는 선택한 ISO에 바로 패치를 적용하므로, 원본 보호를 위해 반드시 사본을 사용하세요.)*
-3. Delta Patcher를 실행해 **Original file**에 복사한 ISO 사본, **XDelta patch**에 `p3p-kr-ucks45140-mod-v1.8.1.xdelta`를 지정한 뒤 **`Apply patch`** 를 누릅니다.
+3. Delta Patcher를 실행해 **Original file**에 복사한 ISO 사본, **XDelta patch**에 `p3p-kr-ucks45140-mod-v1.9.0.xdelta`를 지정한 뒤 **`Apply patch`** 를 누릅니다.
 4. 완료 메시지가 뜨면 PPSSPP에서 해당 ISO를 열어 플레이합니다.
 
 ### 안드로이드 (PPSSPP 모바일) — UniPatcher
@@ -135,7 +140,7 @@ Get-FileHash "원본.iso"
 `xdelta3` CLI로 직접 적용하려면 원본 ISO와 패치 파일을 같은 폴더에 둔 뒤 아래 명령을 실행하세요.
 
 ```powershell
-xdelta3 -d -s "원본.iso" "p3p-kr-ucks45140-mod-v1.8.1.xdelta" "p3p-kr-patched.iso"
+xdelta3 -d -s "원본.iso" "p3p-kr-ucks45140-mod-v1.9.0.xdelta" "p3p-kr-patched.iso"
 ```
 
 </details>
